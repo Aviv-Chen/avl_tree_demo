@@ -1,0 +1,1177 @@
+﻿{
+    "runsPerCase":  7,
+    "benchmarks":  [
+                       {
+                           "name":  "Case 1: Monotonic Ascending (10k)",
+                           "file":  "tests\\part_c\\case1_monotonic_10k.txt",
+                           "executed":  10000,
+                           "errors":  0,
+                           "e1":  {
+                                      "id":  "engine1",
+                                      "label":  "Engine 1 (k = 1)",
+                                      "k":  1,
+                                      "tree":  {
+                                                   "plate":  14096,
+                                                   "status":  "CHARGING",
+                                                   "height":  13,
+                                                   "bf":  -1,
+                                                   "left":  {
+                                                                "plate":  12048,
+                                                                "status":  "IDLE",
+                                                                "height":  11,
+                                                                "bf":  0,
+                                                                "left":  {
+                                                                             "plate":  11024,
+                                                                             "status":  "CHARGING",
+                                                                             "height":  10,
+                                                                             "bf":  0,
+                                                                             "left":  "@{plate=10512; status=IDLE; height=9; bf=0; left=; right=}",
+                                                                             "right":  "@{plate=11536; status=EN_ROUTE; height=9; bf=0; left=; right=}"
+                                                                         },
+                                                                "right":  {
+                                                                              "plate":  13072,
+                                                                              "status":  "EN_ROUTE",
+                                                                              "height":  10,
+                                                                              "bf":  0,
+                                                                              "left":  "@{plate=12560; status=CHARGING; height=9; bf=0; left=; right=}",
+                                                                              "right":  "@{plate=13584; status=IDLE; height=9; bf=0; left=; right=}"
+                                                                          }
+                                                            },
+                                                   "right":  {
+                                                                 "plate":  16144,
+                                                                 "status":  "EN_ROUTE",
+                                                                 "height":  12,
+                                                                 "bf":  -1,
+                                                                 "left":  {
+                                                                              "plate":  15120,
+                                                                              "status":  "IDLE",
+                                                                              "height":  10,
+                                                                              "bf":  0,
+                                                                              "left":  "@{plate=14608; status=EN_ROUTE; height=9; bf=0; left=; right=}",
+                                                                              "right":  "@{plate=15632; status=CHARGING; height=9; bf=0; left=; right=}"
+                                                                          },
+                                                                 "right":  {
+                                                                               "plate":  18192,
+                                                                               "status":  "IDLE",
+                                                                               "height":  11,
+                                                                               "bf":  0,
+                                                                               "left":  "@{plate=17168; status=CHARGING; height=10; bf=0; left=; right=}",
+                                                                               "right":  "@{plate=19216; status=EN_ROUTE; height=10; bf=0; left=; right=}"
+                                                                           }
+                                                             }
+                                               },
+                                      "treeTruncated":  true,
+                                      "metrics":  {
+                                                      "nodeCount":  10000,
+                                                      "nodesVisitedSearch":  0,
+                                                      "nodesVisitedUpdate":  123617,
+                                                      "singleRotations":  9986,
+                                                      "balancingPointerChanges":  54917,
+                                                      "ordinaryPointerChanges":  19999,
+                                                      "heightUpdates":  29967,
+                                                      "currentHeight":  13,
+                                                      "maxObservedHeight":  13
+                                                  },
+                                      "timings":  {
+                                                      "INSERT":  {
+                                                                     "count":  10000,
+                                                                     "minNs":  0,
+                                                                     "maxNs":  19400,
+                                                                     "avgNs":  86.13,
+                                                                     "totalNs":  861300
+                                                                 },
+                                                      "REMOVE":  {
+                                                                     "count":  0,
+                                                                     "minNs":  0,
+                                                                     "maxNs":  0,
+                                                                     "avgNs":  0.00,
+                                                                     "totalNs":  0
+                                                                 },
+                                                      "FIND":  {
+                                                                   "count":  0,
+                                                                   "minNs":  0,
+                                                                   "maxNs":  0,
+                                                                   "avgNs":  0.00,
+                                                                   "totalNs":  0
+                                                               },
+                                                      "UPDATE_STATUS":  {
+                                                                            "count":  0,
+                                                                            "minNs":  0,
+                                                                            "maxNs":  0,
+                                                                            "avgNs":  0.00,
+                                                                            "totalNs":  0
+                                                                        }
+                                                  },
+                                      "derived":  {
+                                                      "avgSearchDepth":  0.00,
+                                                      "avgTreeDepth":  12.36,
+                                                      "totalWallTimeNs":  861300,
+                                                      "pureWallNs":  735600
+                                                  }
+                                  },
+                           "e2":  {
+                                      "id":  "engine2",
+                                      "label":  "Engine 2 (k = 4)",
+                                      "k":  4,
+                                      "tree":  {
+                                                   "plate":  14096,
+                                                   "status":  "CHARGING",
+                                                   "height":  16,
+                                                   "bf":  -4,
+                                                   "left":  {
+                                                                "plate":  12048,
+                                                                "status":  "IDLE",
+                                                                "height":  11,
+                                                                "bf":  0,
+                                                                "left":  {
+                                                                             "plate":  11024,
+                                                                             "status":  "CHARGING",
+                                                                             "height":  10,
+                                                                             "bf":  0,
+                                                                             "left":  "@{plate=10512; status=IDLE; height=9; bf=0; left=; right=}",
+                                                                             "right":  "@{plate=11536; status=EN_ROUTE; height=9; bf=0; left=; right=}"
+                                                                         },
+                                                                "right":  {
+                                                                              "plate":  13072,
+                                                                              "status":  "EN_ROUTE",
+                                                                              "height":  10,
+                                                                              "bf":  0,
+                                                                              "left":  "@{plate=12560; status=CHARGING; height=9; bf=0; left=; right=}",
+                                                                              "right":  "@{plate=13584; status=IDLE; height=9; bf=0; left=; right=}"
+                                                                          }
+                                                            },
+                                                   "right":  {
+                                                                 "plate":  16144,
+                                                                 "status":  "EN_ROUTE",
+                                                                 "height":  15,
+                                                                 "bf":  -4,
+                                                                 "left":  {
+                                                                              "plate":  15120,
+                                                                              "status":  "IDLE",
+                                                                              "height":  10,
+                                                                              "bf":  0,
+                                                                              "left":  "@{plate=14608; status=EN_ROUTE; height=9; bf=0; left=; right=}",
+                                                                              "right":  "@{plate=15632; status=CHARGING; height=9; bf=0; left=; right=}"
+                                                                          },
+                                                                 "right":  {
+                                                                               "plate":  18192,
+                                                                               "status":  "IDLE",
+                                                                               "height":  14,
+                                                                               "bf":  -3,
+                                                                               "left":  "@{plate=17168; status=CHARGING; height=10; bf=0; left=; right=}",
+                                                                               "right":  "@{plate=19216; status=EN_ROUTE; height=13; bf=-3; left=; right=}"
+                                                                           }
+                                                             }
+                                               },
+                                      "treeTruncated":  true,
+                                      "metrics":  {
+                                                      "nodeCount":  10000,
+                                                      "nodesVisitedSearch":  0,
+                                                      "nodesVisitedUpdate":  153569,
+                                                      "singleRotations":  9983,
+                                                      "balancingPointerChanges":  54900,
+                                                      "ordinaryPointerChanges":  19999,
+                                                      "heightUpdates":  59950,
+                                                      "currentHeight":  16,
+                                                      "maxObservedHeight":  16
+                                                  },
+                                      "timings":  {
+                                                      "INSERT":  {
+                                                                     "count":  10000,
+                                                                     "minNs":  0,
+                                                                     "maxNs":  33700,
+                                                                     "avgNs":  107.00,
+                                                                     "totalNs":  1070000
+                                                                 },
+                                                      "REMOVE":  {
+                                                                     "count":  0,
+                                                                     "minNs":  0,
+                                                                     "maxNs":  0,
+                                                                     "avgNs":  0.00,
+                                                                     "totalNs":  0
+                                                                 },
+                                                      "FIND":  {
+                                                                   "count":  0,
+                                                                   "minNs":  0,
+                                                                   "maxNs":  0,
+                                                                   "avgNs":  0.00,
+                                                                   "totalNs":  0
+                                                               },
+                                                      "UPDATE_STATUS":  {
+                                                                            "count":  0,
+                                                                            "minNs":  0,
+                                                                            "maxNs":  0,
+                                                                            "avgNs":  0.00,
+                                                                            "totalNs":  0
+                                                                        }
+                                                  },
+                                      "derived":  {
+                                                      "avgSearchDepth":  0.00,
+                                                      "avgTreeDepth":  12.36,
+                                                      "totalWallTimeNs":  1070000,
+                                                      "pureWallNs":  802100
+                                                  }
+                                  }
+                       },
+                       {
+                           "name":  "Case 2: Read-Heavy 80/20 (5k ins + 50k find)",
+                           "file":  "tests\\part_c\\case2_read_heavy_55k.txt",
+                           "executed":  55000,
+                           "errors":  0,
+                           "e1":  {
+                                      "id":  "engine1",
+                                      "label":  "Engine 1 (k = 1)",
+                                      "k":  1,
+                                      "tree":  {
+                                                   "plate":  150243,
+                                                   "status":  "EN_ROUTE",
+                                                   "height":  14,
+                                                   "bf":  1,
+                                                   "left":  {
+                                                                "plate":  128891,
+                                                                "status":  "CHARGING",
+                                                                "height":  13,
+                                                                "bf":  1,
+                                                                "left":  {
+                                                                             "plate":  111863,
+                                                                             "status":  "IDLE",
+                                                                             "height":  12,
+                                                                             "bf":  -1,
+                                                                             "left":  "@{plate=107037; status=CHARGING; height=10; bf=0; left=; right=}",
+                                                                             "right":  "@{plate=122510; status=CHARGING; height=11; bf=1; left=; right=}"
+                                                                         },
+                                                                "right":  {
+                                                                              "plate":  137983,
+                                                                              "status":  "IDLE",
+                                                                              "height":  11,
+                                                                              "bf":  0,
+                                                                              "left":  "@{plate=134594; status=EN_ROUTE; height=10; bf=1; left=; right=}",
+                                                                              "right":  "@{plate=142670; status=IDLE; height=10; bf=0; left=; right=}"
+                                                                          }
+                                                            },
+                                                   "right":  {
+                                                                 "plate":  175064,
+                                                                 "status":  "CHARGING",
+                                                                 "height":  12,
+                                                                 "bf":  0,
+                                                                 "left":  {
+                                                                              "plate":  162685,
+                                                                              "status":  "CHARGING",
+                                                                              "height":  11,
+                                                                              "bf":  0,
+                                                                              "left":  "@{plate=155342; status=CHARGING; height=10; bf=0; left=; right=}",
+                                                                              "right":  "@{plate=168440; status=IDLE; height=10; bf=0; left=; right=}"
+                                                                          },
+                                                                 "right":  {
+                                                                               "plate":  185492,
+                                                                               "status":  "CHARGING",
+                                                                               "height":  11,
+                                                                               "bf":  0,
+                                                                               "left":  "@{plate=178875; status=IDLE; height=10; bf=-1; left=; right=}",
+                                                                               "right":  "@{plate=191880; status=EN_ROUTE; height=10; bf=0; left=; right=}"
+                                                                           }
+                                                             }
+                                               },
+                                      "treeTruncated":  true,
+                                      "metrics":  {
+                                                      "nodeCount":  5000,
+                                                      "nodesVisitedSearch":  621477,
+                                                      "nodesVisitedUpdate":  55293,
+                                                      "singleRotations":  3417,
+                                                      "balancingPointerChanges":  18163,
+                                                      "ordinaryPointerChanges":  9999,
+                                                      "heightUpdates":  13427,
+                                                      "currentHeight":  14,
+                                                      "maxObservedHeight":  14
+                                                  },
+                                      "timings":  {
+                                                      "INSERT":  {
+                                                                     "count":  5000,
+                                                                     "minNs":  0,
+                                                                     "maxNs":  9500,
+                                                                     "avgNs":  142.92,
+                                                                     "totalNs":  714600
+                                                                 },
+                                                      "REMOVE":  {
+                                                                     "count":  0,
+                                                                     "minNs":  0,
+                                                                     "maxNs":  0,
+                                                                     "avgNs":  0.00,
+                                                                     "totalNs":  0
+                                                                 },
+                                                      "FIND":  {
+                                                                   "count":  50000,
+                                                                   "minNs":  0,
+                                                                   "maxNs":  3900,
+                                                                   "avgNs":  52.52,
+                                                                   "totalNs":  2626000
+                                                               },
+                                                      "UPDATE_STATUS":  {
+                                                                            "count":  0,
+                                                                            "minNs":  0,
+                                                                            "maxNs":  0,
+                                                                            "avgNs":  0.00,
+                                                                            "totalNs":  0
+                                                                        }
+                                                  },
+                                      "derived":  {
+                                                      "avgSearchDepth":  12.43,
+                                                      "avgTreeDepth":  11.55,
+                                                      "totalWallTimeNs":  3340600,
+                                                      "pureWallNs":  1714400
+                                                  }
+                                  },
+                           "e2":  {
+                                      "id":  "engine2",
+                                      "label":  "Engine 2 (k = 4)",
+                                      "k":  4,
+                                      "tree":  {
+                                                   "plate":  133665,
+                                                   "status":  "IDLE",
+                                                   "height":  19,
+                                                   "bf":  -3,
+                                                   "left":  {
+                                                                "plate":  111863,
+                                                                "status":  "IDLE",
+                                                                "height":  15,
+                                                                "bf":  0,
+                                                                "left":  {
+                                                                             "plate":  102616,
+                                                                             "status":  "CHARGING",
+                                                                             "height":  14,
+                                                                             "bf":  -3,
+                                                                             "left":  "@{plate=101376; status=CHARGING; height=10; bf=0; left=; right=}",
+                                                                             "right":  "@{plate=107037; status=CHARGING; height=13; bf=0; left=; right=}"
+                                                                         },
+                                                                "right":  {
+                                                                              "plate":  122510,
+                                                                              "status":  "CHARGING",
+                                                                              "height":  14,
+                                                                              "bf":  -1,
+                                                                              "left":  "@{plate=117471; status=IDLE; height=12; bf=0; left=; right=}",
+                                                                              "right":  "@{plate=128891; status=CHARGING; height=13; bf=1; left=; right=}"
+                                                                          }
+                                                            },
+                                                   "right":  {
+                                                                 "plate":  178875,
+                                                                 "status":  "IDLE",
+                                                                 "height":  18,
+                                                                 "bf":  2,
+                                                                 "left":  {
+                                                                              "plate":  150243,
+                                                                              "status":  "EN_ROUTE",
+                                                                              "height":  17,
+                                                                              "bf":  -1,
+                                                                              "left":  "@{plate=136719; status=EN_ROUTE; height=15; bf=-3; left=; right=}",
+                                                                              "right":  "@{plate=166059; status=CHARGING; height=16; bf=-2; left=; right=}"
+                                                                          },
+                                                                 "right":  {
+                                                                               "plate":  189083,
+                                                                               "status":  "CHARGING",
+                                                                               "height":  15,
+                                                                               "bf":  -2,
+                                                                               "left":  "@{plate=185492; status=CHARGING; height=12; bf=1; left=; right=}",
+                                                                               "right":  "@{plate=194746; status=CHARGING; height=14; bf=2; left=; right=}"
+                                                                           }
+                                                             }
+                                               },
+                                      "treeTruncated":  true,
+                                      "metrics":  {
+                                                      "nodeCount":  5000,
+                                                      "nodesVisitedSearch":  690763,
+                                                      "nodesVisitedUpdate":  59519,
+                                                      "singleRotations":  548,
+                                                      "balancingPointerChanges":  3160,
+                                                      "ordinaryPointerChanges":  9999,
+                                                      "heightUpdates":  11788,
+                                                      "currentHeight":  19,
+                                                      "maxObservedHeight":  19
+                                                  },
+                                      "timings":  {
+                                                      "INSERT":  {
+                                                                     "count":  5000,
+                                                                     "minNs":  0,
+                                                                     "maxNs":  23000,
+                                                                     "avgNs":  149.84,
+                                                                     "totalNs":  749200
+                                                                 },
+                                                      "REMOVE":  {
+                                                                     "count":  0,
+                                                                     "minNs":  0,
+                                                                     "maxNs":  0,
+                                                                     "avgNs":  0.00,
+                                                                     "totalNs":  0
+                                                                 },
+                                                      "FIND":  {
+                                                                   "count":  50000,
+                                                                   "minNs":  0,
+                                                                   "maxNs":  2500,
+                                                                   "avgNs":  60.55,
+                                                                   "totalNs":  3027300
+                                                               },
+                                                      "UPDATE_STATUS":  {
+                                                                            "count":  0,
+                                                                            "minNs":  0,
+                                                                            "maxNs":  0,
+                                                                            "avgNs":  0.00,
+                                                                            "totalNs":  0
+                                                                        }
+                                                  },
+                                      "derived":  {
+                                                      "avgSearchDepth":  13.82,
+                                                      "avgTreeDepth":  12.49,
+                                                      "totalWallTimeNs":  3776500,
+                                                      "pureWallNs":  2159100
+                                                  }
+                                  }
+                       },
+                       {
+                           "name":  "Case 3: Local Churn (4k base + 5k cycles)",
+                           "file":  "tests\\part_c\\case3_churn_49k.txt",
+                           "executed":  49000,
+                           "errors":  0,
+                           "e1":  {
+                                      "id":  "engine1",
+                                      "label":  "Engine 1 (k = 1)",
+                                      "k":  1,
+                                      "tree":  {
+                                                   "plate":  33300,
+                                                   "status":  "CHARGING",
+                                                   "height":  13,
+                                                   "bf":  0,
+                                                   "left":  {
+                                                                "plate":  23650,
+                                                                "status":  "IDLE",
+                                                                "height":  12,
+                                                                "bf":  0,
+                                                                "left":  {
+                                                                             "plate":  18100,
+                                                                             "status":  "IDLE",
+                                                                             "height":  11,
+                                                                             "bf":  0,
+                                                                             "left":  "@{plate=14090; status=EN_ROUTE; height=10; bf=0; left=; right=}",
+                                                                             "right":  "@{plate=21160; status=IDLE; height=10; bf=1; left=; right=}"
+                                                                         },
+                                                                "right":  {
+                                                                              "plate":  28230,
+                                                                              "status":  "CHARGING",
+                                                                              "height":  11,
+                                                                              "bf":  0,
+                                                                              "left":  "@{plate=25580; status=IDLE; height=10; bf=-1; left=; right=}",
+                                                                              "right":  "@{plate=30750; status=CHARGING; height=10; bf=1; left=; right=}"
+                                                                          }
+                                                            },
+                                                   "right":  {
+                                                                 "plate":  43060,
+                                                                 "status":  "EN_ROUTE",
+                                                                 "height":  12,
+                                                                 "bf":  1,
+                                                                 "left":  {
+                                                                              "plate":  38710,
+                                                                              "status":  "EN_ROUTE",
+                                                                              "height":  11,
+                                                                              "bf":  0,
+                                                                              "left":  "@{plate=36140; status=CHARGING; height=10; bf=0; left=; right=}",
+                                                                              "right":  "@{plate=40380; status=IDLE; height=10; bf=-1; left=; right=}"
+                                                                          },
+                                                                 "right":  {
+                                                                               "plate":  46030,
+                                                                               "status":  "CHARGING",
+                                                                               "height":  10,
+                                                                               "bf":  0,
+                                                                               "left":  "@{plate=44500; status=CHARGING; height=9; bf=-1; left=; right=}",
+                                                                               "right":  "@{plate=48580; status=IDLE; height=9; bf=0; left=; right=}"
+                                                                           }
+                                                             }
+                                               },
+                                      "treeTruncated":  true,
+                                      "metrics":  {
+                                                      "nodeCount":  4000,
+                                                      "nodesVisitedSearch":  65000,
+                                                      "nodesVisitedUpdate":  538026,
+                                                      "singleRotations":  32795,
+                                                      "balancingPointerChanges":  184887,
+                                                      "ordinaryPointerChanges":  72999,
+                                                      "heightUpdates":  80832,
+                                                      "currentHeight":  13,
+                                                      "maxObservedHeight":  13
+                                                  },
+                                      "timings":  {
+                                                      "INSERT":  {
+                                                                     "count":  24000,
+                                                                     "minNs":  0,
+                                                                     "maxNs":  23400,
+                                                                     "avgNs":  78.15,
+                                                                     "totalNs":  1875600
+                                                                 },
+                                                      "REMOVE":  {
+                                                                     "count":  20000,
+                                                                     "minNs":  0,
+                                                                     "maxNs":  9000,
+                                                                     "avgNs":  62.08,
+                                                                     "totalNs":  1241600
+                                                                 },
+                                                      "FIND":  {
+                                                                   "count":  5000,
+                                                                   "minNs":  0,
+                                                                   "maxNs":  100,
+                                                                   "avgNs":  35.18,
+                                                                   "totalNs":  175900
+                                                               },
+                                                      "UPDATE_STATUS":  {
+                                                                            "count":  0,
+                                                                            "minNs":  0,
+                                                                            "maxNs":  0,
+                                                                            "avgNs":  0.00,
+                                                                            "totalNs":  0
+                                                                        }
+                                                  },
+                                      "derived":  {
+                                                      "avgSearchDepth":  13.00,
+                                                      "avgTreeDepth":  11.21,
+                                                      "totalWallTimeNs":  3293100,
+                                                      "pureWallNs":  2301400
+                                                  }
+                                  },
+                           "e2":  {
+                                      "id":  "engine2",
+                                      "label":  "Engine 2 (k = 4)",
+                                      "k":  4,
+                                      "tree":  {
+                                                   "plate":  43060,
+                                                   "status":  "EN_ROUTE",
+                                                   "height":  18,
+                                                   "bf":  2,
+                                                   "left":  {
+                                                                "plate":  23650,
+                                                                "status":  "IDLE",
+                                                                "height":  17,
+                                                                "bf":  -1,
+                                                                "left":  {
+                                                                             "plate":  12470,
+                                                                             "status":  "CHARGING",
+                                                                             "height":  15,
+                                                                             "bf":  -3,
+                                                                             "left":  "@{plate=10930; status=CHARGING; height=11; bf=0; left=; right=}",
+                                                                             "right":  "@{plate=15820; status=IDLE; height=14; bf=-1; left=; right=}"
+                                                                         },
+                                                                "right":  {
+                                                                              "plate":  33300,
+                                                                              "status":  "CHARGING",
+                                                                              "height":  16,
+                                                                              "bf":  0,
+                                                                              "left":  "@{plate=26120; status=EN_ROUTE; height=15; bf=-2; left=; right=}",
+                                                                              "right":  "@{plate=41260; status=CHARGING; height=15; bf=3; left=; right=}"
+                                                                          }
+                                                            },
+                                                   "right":  {
+                                                                 "plate":  48610,
+                                                                 "status":  "EN_ROUTE",
+                                                                 "height":  15,
+                                                                 "bf":  4,
+                                                                 "left":  {
+                                                                              "plate":  47020,
+                                                                              "status":  "IDLE",
+                                                                              "height":  14,
+                                                                              "bf":  2,
+                                                                              "left":  "@{plate=45190; status=EN_ROUTE; height=13; bf=-1; left=; right=}",
+                                                                              "right":  "@{plate=48170; status=EN_ROUTE; height=11; bf=2; left=; right=}"
+                                                                          },
+                                                                 "right":  {
+                                                                               "plate":  49540,
+                                                                               "status":  "IDLE",
+                                                                               "height":  10,
+                                                                               "bf":  2,
+                                                                               "left":  "@{plate=49300; status=EN_ROUTE; height=9; bf=3; left=; right=}",
+                                                                               "right":  "@{plate=49820; status=IDLE; height=7; bf=1; left=; right=}"
+                                                                           }
+                                                             }
+                                               },
+                                      "treeTruncated":  true,
+                                      "metrics":  {
+                                                      "nodeCount":  4000,
+                                                      "nodesVisitedSearch":  85000,
+                                                      "nodesVisitedUpdate":  617720,
+                                                      "singleRotations":  446,
+                                                      "balancingPointerChanges":  2563,
+                                                      "ordinaryPointerChanges":  82999,
+                                                      "heightUpdates":  149519,
+                                                      "currentHeight":  18,
+                                                      "maxObservedHeight":  18
+                                                  },
+                                      "timings":  {
+                                                      "INSERT":  {
+                                                                     "count":  24000,
+                                                                     "minNs":  0,
+                                                                     "maxNs":  17900,
+                                                                     "avgNs":  78.36,
+                                                                     "totalNs":  1880600
+                                                                 },
+                                                      "REMOVE":  {
+                                                                     "count":  20000,
+                                                                     "minNs":  0,
+                                                                     "maxNs":  200,
+                                                                     "avgNs":  67.39,
+                                                                     "totalNs":  1347900
+                                                                 },
+                                                      "FIND":  {
+                                                                   "count":  5000,
+                                                                   "minNs":  0,
+                                                                   "maxNs":  100,
+                                                                   "avgNs":  40.32,
+                                                                   "totalNs":  201600
+                                                               },
+                                                      "UPDATE_STATUS":  {
+                                                                            "count":  0,
+                                                                            "minNs":  0,
+                                                                            "maxNs":  0,
+                                                                            "avgNs":  0.00,
+                                                                            "totalNs":  0
+                                                                        }
+                                                  },
+                                      "derived":  {
+                                                      "avgSearchDepth":  17.00,
+                                                      "avgTreeDepth":  12.48,
+                                                      "totalWallTimeNs":  3430100,
+                                                      "pureWallNs":  2487300
+                                                  }
+                                  }
+                       },
+                       {
+                           "name":  "Case 4A: Mixed Uniform (10k)",
+                           "file":  "tests\\part_c\\case4_mixed_uniform_10k.txt",
+                           "executed":  10000,
+                           "errors":  0,
+                           "e1":  {
+                                      "id":  "engine1",
+                                      "label":  "Engine 1 (k = 1)",
+                                      "k":  1,
+                                      "tree":  {
+                                                   "plate":  620272,
+                                                   "status":  "CHARGING",
+                                                   "height":  13,
+                                                   "bf":  1,
+                                                   "left":  {
+                                                                "plate":  315841,
+                                                                "status":  "IDLE",
+                                                                "height":  12,
+                                                                "bf":  0,
+                                                                "left":  {
+                                                                             "plate":  190512,
+                                                                             "status":  "EN_ROUTE",
+                                                                             "height":  11,
+                                                                             "bf":  -1,
+                                                                             "left":  "@{plate=157967; status=CHARGING; height=9; bf=1; left=; right=}",
+                                                                             "right":  "@{plate=273451; status=CHARGING; height=10; bf=1; left=; right=}"
+                                                                         },
+                                                                "right":  {
+                                                                              "plate":  432603,
+                                                                              "status":  "EN_ROUTE",
+                                                                              "height":  11,
+                                                                              "bf":  -1,
+                                                                              "left":  "@{plate=394163; status=CHARGING; height=9; bf=0; left=; right=}",
+                                                                              "right":  "@{plate=506342; status=CHARGING; height=10; bf=-1; left=; right=}"
+                                                                          }
+                                                            },
+                                                   "right":  {
+                                                                 "plate":  767268,
+                                                                 "status":  "IDLE",
+                                                                 "height":  11,
+                                                                 "bf":  -1,
+                                                                 "left":  {
+                                                                              "plate":  715744,
+                                                                              "status":  "CHARGING",
+                                                                              "height":  9,
+                                                                              "bf":  0,
+                                                                              "left":  "@{plate=676300; status=CHARGING; height=8; bf=0; left=; right=}",
+                                                                              "right":  "@{plate=746730; status=IDLE; height=8; bf=1; left=; right=}"
+                                                                          },
+                                                                 "right":  {
+                                                                               "plate":  847703,
+                                                                               "status":  "IDLE",
+                                                                               "height":  10,
+                                                                               "bf":  0,
+                                                                               "left":  "@{plate=793082; status=EN_ROUTE; height=9; bf=-1; left=; right=}",
+                                                                               "right":  "@{plate=921834; status=EN_ROUTE; height=9; bf=0; left=; right=}"
+                                                                           }
+                                                             }
+                                               },
+                                      "treeTruncated":  true,
+                                      "metrics":  {
+                                                      "nodeCount":  2643,
+                                                      "nodesVisitedSearch":  49182,
+                                                      "nodesVisitedUpdate":  50273,
+                                                      "singleRotations":  2693,
+                                                      "balancingPointerChanges":  14365,
+                                                      "ordinaryPointerChanges":  7906,
+                                                      "heightUpdates":  10263,
+                                                      "currentHeight":  13,
+                                                      "maxObservedHeight":  13
+                                                  },
+                                      "timings":  {
+                                                      "INSERT":  {
+                                                                     "count":  3467,
+                                                                     "minNs":  0,
+                                                                     "maxNs":  4500,
+                                                                     "avgNs":  133.00,
+                                                                     "totalNs":  461100
+                                                                 },
+                                                      "REMOVE":  {
+                                                                     "count":  1464,
+                                                                     "minNs":  0,
+                                                                     "maxNs":  7800,
+                                                                     "avgNs":  82.79,
+                                                                     "totalNs":  121200
+                                                                 },
+                                                      "FIND":  {
+                                                                   "count":  3500,
+                                                                   "minNs":  0,
+                                                                   "maxNs":  9300,
+                                                                   "avgNs":  44.09,
+                                                                   "totalNs":  154300
+                                                               },
+                                                      "UPDATE_STATUS":  {
+                                                                            "count":  1569,
+                                                                            "minNs":  0,
+                                                                            "maxNs":  200,
+                                                                            "avgNs":  39.01,
+                                                                            "totalNs":  61200
+                                                                        }
+                                                  },
+                                      "derived":  {
+                                                      "avgSearchDepth":  9.70,
+                                                      "avgTreeDepth":  10.64,
+                                                      "totalWallTimeNs":  797800,
+                                                      "pureWallNs":  634500
+                                                  }
+                                  },
+                           "e2":  {
+                                      "id":  "engine2",
+                                      "label":  "Engine 2 (k = 4)",
+                                      "k":  4,
+                                      "tree":  {
+                                                   "plate":  701594,
+                                                   "status":  "CHARGING",
+                                                   "height":  16,
+                                                   "bf":  1,
+                                                   "left":  {
+                                                                "plate":  416424,
+                                                                "status":  "EN_ROUTE",
+                                                                "height":  15,
+                                                                "bf":  0,
+                                                                "left":  {
+                                                                             "plate":  202549,
+                                                                             "status":  "IDLE",
+                                                                             "height":  14,
+                                                                             "bf":  0,
+                                                                             "left":  "@{plate=135467; status=IDLE; height=13; bf=-2; left=; right=}",
+                                                                             "right":  "@{plate=249944; status=IDLE; height=13; bf=-1; left=; right=}"
+                                                                         },
+                                                                "right":  {
+                                                                              "plate":  620272,
+                                                                              "status":  "CHARGING",
+                                                                              "height":  14,
+                                                                              "bf":  2,
+                                                                              "left":  "@{plate=565551; status=CHARGING; height=13; bf=2; left=; right=}",
+                                                                              "right":  "@{plate=645806; status=EN_ROUTE; height=11; bf=0; left=; right=}"
+                                                                          }
+                                                            },
+                                                   "right":  {
+                                                                 "plate":  882159,
+                                                                 "status":  "EN_ROUTE",
+                                                                 "height":  14,
+                                                                 "bf":  1,
+                                                                 "left":  {
+                                                                              "plate":  767268,
+                                                                              "status":  "IDLE",
+                                                                              "height":  13,
+                                                                              "bf":  -2,
+                                                                              "left":  "@{plate=725660; status=IDLE; height=10; bf=-1; left=; right=}",
+                                                                              "right":  "@{plate=825395; status=EN_ROUTE; height=12; bf=0; left=; right=}"
+                                                                          },
+                                                                 "right":  {
+                                                                               "plate":  972665,
+                                                                               "status":  "EN_ROUTE",
+                                                                               "height":  12,
+                                                                               "bf":  2,
+                                                                               "left":  "@{plate=921834; status=EN_ROUTE; height=11; bf=-1; left=; right=}",
+                                                                               "right":  "@{plate=994423; status=CHARGING; height=9; bf=3; left=; right=}"
+                                                                           }
+                                                             }
+                                               },
+                                      "treeTruncated":  true,
+                                      "metrics":  {
+                                                      "nodeCount":  2643,
+                                                      "nodesVisitedSearch":  52221,
+                                                      "nodesVisitedUpdate":  53042,
+                                                      "singleRotations":  349,
+                                                      "balancingPointerChanges":  2002,
+                                                      "ordinaryPointerChanges":  8098,
+                                                      "heightUpdates":  9356,
+                                                      "currentHeight":  16,
+                                                      "maxObservedHeight":  16
+                                                  },
+                                      "timings":  {
+                                                      "INSERT":  {
+                                                                     "count":  3467,
+                                                                     "minNs":  0,
+                                                                     "maxNs":  11700,
+                                                                     "avgNs":  136.31,
+                                                                     "totalNs":  472600
+                                                                 },
+                                                      "REMOVE":  {
+                                                                     "count":  1464,
+                                                                     "minNs":  0,
+                                                                     "maxNs":  200,
+                                                                     "avgNs":  74.93,
+                                                                     "totalNs":  109700
+                                                                 },
+                                                      "FIND":  {
+                                                                   "count":  3500,
+                                                                   "minNs":  0,
+                                                                   "maxNs":  100,
+                                                                   "avgNs":  43.74,
+                                                                   "totalNs":  153100
+                                                               },
+                                                      "UPDATE_STATUS":  {
+                                                                            "count":  1569,
+                                                                            "minNs":  0,
+                                                                            "maxNs":  100,
+                                                                            "avgNs":  41.36,
+                                                                            "totalNs":  64900
+                                                                        }
+                                                  },
+                                      "derived":  {
+                                                      "avgSearchDepth":  10.30,
+                                                      "avgTreeDepth":  11.41,
+                                                      "totalWallTimeNs":  800300,
+                                                      "pureWallNs":  688200
+                                                  }
+                                  }
+                       },
+                       {
+                           "name":  "Case 4B: Mixed Hot-Key 80/20 (10k)",
+                           "file":  "tests\\part_c\\case4_mixed_hotspot_10k.txt",
+                           "executed":  10000,
+                           "errors":  0,
+                           "e1":  {
+                                      "id":  "engine1",
+                                      "label":  "Engine 1 (k = 1)",
+                                      "k":  1,
+                                      "tree":  {
+                                                   "plate":  500097,
+                                                   "status":  "IDLE",
+                                                   "height":  10,
+                                                   "bf":  0,
+                                                   "left":  {
+                                                                "plate":  357982,
+                                                                "status":  "CHARGING",
+                                                                "height":  9,
+                                                                "bf":  0,
+                                                                "left":  {
+                                                                             "plate":  168772,
+                                                                             "status":  "EN_ROUTE",
+                                                                             "height":  8,
+                                                                             "bf":  -1,
+                                                                             "left":  "@{plate=128580; status=IDLE; height=6; bf=-1; left=; right=}",
+                                                                             "right":  "@{plate=260688; status=IDLE; height=7; bf=0; left=; right=}"
+                                                                         },
+                                                                "right":  {
+                                                                              "plate":  473747,
+                                                                              "status":  "CHARGING",
+                                                                              "height":  8,
+                                                                              "bf":  0,
+                                                                              "left":  "@{plate=403750; status=CHARGING; height=7; bf=-1; left=; right=}",
+                                                                              "right":  "@{plate=500034; status=EN_ROUTE; height=7; bf=-1; left=; right=}"
+                                                                          }
+                                                            },
+                                                   "right":  {
+                                                                 "plate":  599729,
+                                                                 "status":  "CHARGING",
+                                                                 "height":  9,
+                                                                 "bf":  0,
+                                                                 "left":  {
+                                                                              "plate":  501418,
+                                                                              "status":  "IDLE",
+                                                                              "height":  8,
+                                                                              "bf":  -1,
+                                                                              "left":  "@{plate=500148; status=CHARGING; height=6; bf=0; left=; right=}",
+                                                                              "right":  "@{plate=533856; status=EN_ROUTE; height=7; bf=-1; left=; right=}"
+                                                                          },
+                                                                 "right":  {
+                                                                               "plate":  763004,
+                                                                               "status":  "EN_ROUTE",
+                                                                               "height":  8,
+                                                                               "bf":  0,
+                                                                               "left":  "@{plate=667114; status=EN_ROUTE; height=7; bf=0; left=; right=}",
+                                                                               "right":  "@{plate=880244; status=EN_ROUTE; height=7; bf=0; left=; right=}"
+                                                                           }
+                                                             }
+                                               },
+                                      "treeTruncated":  true,
+                                      "metrics":  {
+                                                      "nodeCount":  698,
+                                                      "nodesVisitedSearch":  39849,
+                                                      "nodesVisitedUpdate":  40966,
+                                                      "singleRotations":  1317,
+                                                      "balancingPointerChanges":  7011,
+                                                      "ordinaryPointerChanges":  4458,
+                                                      "heightUpdates":  5118,
+                                                      "currentHeight":  10,
+                                                      "maxObservedHeight":  10
+                                                  },
+                                      "timings":  {
+                                                      "INSERT":  {
+                                                                     "count":  3579,
+                                                                     "minNs":  0,
+                                                                     "maxNs":  68600,
+                                                                     "avgNs":  100.11,
+                                                                     "totalNs":  358300
+                                                                 },
+                                                      "REMOVE":  {
+                                                                     "count":  1428,
+                                                                     "minNs":  0,
+                                                                     "maxNs":  200,
+                                                                     "avgNs":  67.02,
+                                                                     "totalNs":  95700
+                                                                 },
+                                                      "FIND":  {
+                                                                   "count":  3494,
+                                                                   "minNs":  0,
+                                                                   "maxNs":  200,
+                                                                   "avgNs":  34.92,
+                                                                   "totalNs":  122000
+                                                               },
+                                                      "UPDATE_STATUS":  {
+                                                                            "count":  1499,
+                                                                            "minNs":  0,
+                                                                            "maxNs":  400,
+                                                                            "avgNs":  38.49,
+                                                                            "totalNs":  57700
+                                                                        }
+                                                  },
+                                      "derived":  {
+                                                      "avgSearchDepth":  7.98,
+                                                      "avgTreeDepth":  8.66,
+                                                      "totalWallTimeNs":  633700,
+                                                      "pureWallNs":  427800
+                                                  }
+                                  },
+                           "e2":  {
+                                      "id":  "engine2",
+                                      "label":  "Engine 2 (k = 4)",
+                                      "k":  4,
+                                      "tree":  {
+                                                   "plate":  500097,
+                                                   "status":  "IDLE",
+                                                   "height":  13,
+                                                   "bf":  -1,
+                                                   "left":  {
+                                                                "plate":  473747,
+                                                                "status":  "CHARGING",
+                                                                "height":  11,
+                                                                "bf":  1,
+                                                                "left":  {
+                                                                             "plate":  260688,
+                                                                             "status":  "IDLE",
+                                                                             "height":  10,
+                                                                             "bf":  0,
+                                                                             "left":  "@{plate=159173; status=IDLE; height=9; bf=0; left=; right=}",
+                                                                             "right":  "@{plate=357982; status=CHARGING; height=9; bf=-1; left=; right=}"
+                                                                         },
+                                                                "right":  {
+                                                                              "plate":  500034,
+                                                                              "status":  "EN_ROUTE",
+                                                                              "height":  9,
+                                                                              "bf":  -1,
+                                                                              "left":  "@{plate=500013; status=EN_ROUTE; height=7; bf=2; left=; right=}",
+                                                                              "right":  "@{plate=500065; status=EN_ROUTE; height=8; bf=-1; left=; right=}"
+                                                                          }
+                                                            },
+                                                   "right":  {
+                                                                 "plate":  500171,
+                                                                 "status":  "EN_ROUTE",
+                                                                 "height":  12,
+                                                                 "bf":  -4,
+                                                                 "left":  {
+                                                                              "plate":  500121,
+                                                                              "status":  "IDLE",
+                                                                              "height":  7,
+                                                                              "bf":  -1,
+                                                                              "left":  "@{plate=500109; status=CHARGING; height=5; bf=-1; left=; right=}",
+                                                                              "right":  "@{plate=500148; status=CHARGING; height=6; bf=0; left=; right=}"
+                                                                          },
+                                                                 "right":  {
+                                                                               "plate":  714574,
+                                                                               "status":  "CHARGING",
+                                                                               "height":  11,
+                                                                               "bf":  0,
+                                                                               "left":  "@{plate=617082; status=CHARGING; height=10; bf=1; left=; right=}",
+                                                                               "right":  "@{plate=880244; status=EN_ROUTE; height=10; bf=1; left=; right=}"
+                                                                           }
+                                                             }
+                                               },
+                                      "treeTruncated":  true,
+                                      "metrics":  {
+                                                      "nodeCount":  698,
+                                                      "nodesVisitedSearch":  38910,
+                                                      "nodesVisitedUpdate":  40015,
+                                                      "singleRotations":  133,
+                                                      "balancingPointerChanges":  764,
+                                                      "ordinaryPointerChanges":  4641,
+                                                      "heightUpdates":  4596,
+                                                      "currentHeight":  13,
+                                                      "maxObservedHeight":  13
+                                                  },
+                                      "timings":  {
+                                                      "INSERT":  {
+                                                                     "count":  3579,
+                                                                     "minNs":  0,
+                                                                     "maxNs":  700,
+                                                                     "avgNs":  78.35,
+                                                                     "totalNs":  280400
+                                                                 },
+                                                      "REMOVE":  {
+                                                                     "count":  1428,
+                                                                     "minNs":  0,
+                                                                     "maxNs":  200,
+                                                                     "avgNs":  70.73,
+                                                                     "totalNs":  101000
+                                                                 },
+                                                      "FIND":  {
+                                                                   "count":  3494,
+                                                                   "minNs":  0,
+                                                                   "maxNs":  3500,
+                                                                   "avgNs":  36.75,
+                                                                   "totalNs":  128400
+                                                               },
+                                                      "UPDATE_STATUS":  {
+                                                                            "count":  1499,
+                                                                            "minNs":  0,
+                                                                            "maxNs":  100,
+                                                                            "avgNs":  37.36,
+                                                                            "totalNs":  56000
+                                                                        }
+                                                  },
+                                      "derived":  {
+                                                      "avgSearchDepth":  7.79,
+                                                      "avgTreeDepth":  9.37,
+                                                      "totalWallTimeNs":  565800,
+                                                      "pureWallNs":  429500
+                                                  }
+                                  }
+                       }
+                   ],
+    "readWriteSweep":  [
+                           {
+                               "ratio":  "0:1",
+                               "inserts":  5000,
+                               "finds":  0,
+                               "e1WallMs":  0.607,
+                               "e2WallMs":  0.676,
+                               "deltaPct":  11.39,
+                               "faster":  "k=1 (AVL)",
+                               "e1SearchVisited":  0,
+                               "e2SearchVisited":  0
+                           },
+                           {
+                               "ratio":  "1:1",
+                               "inserts":  5000,
+                               "finds":  5000,
+                               "e1WallMs":  0.775,
+                               "e2WallMs":  0.808,
+                               "deltaPct":  4.22,
+                               "faster":  "k=1 (AVL)",
+                               "e1SearchVisited":  62342,
+                               "e2SearchVisited":  69171
+                           },
+                           {
+                               "ratio":  "2:1",
+                               "inserts":  5000,
+                               "finds":  10000,
+                               "e1WallMs":  0.811,
+                               "e2WallMs":  0.963,
+                               "deltaPct":  18.72,
+                               "faster":  "k=1 (AVL)",
+                               "e1SearchVisited":  124400,
+                               "e2SearchVisited":  138354
+                           },
+                           {
+                               "ratio":  "4:1",
+                               "inserts":  5000,
+                               "finds":  20000,
+                               "e1WallMs":  1.074,
+                               "e2WallMs":  1.3,
+                               "deltaPct":  21.06,
+                               "faster":  "k=1 (AVL)",
+                               "e1SearchVisited":  248530,
+                               "e2SearchVisited":  276559
+                           },
+                           {
+                               "ratio":  "6:1",
+                               "inserts":  5000,
+                               "finds":  30000,
+                               "e1WallMs":  1.28,
+                               "e2WallMs":  1.567,
+                               "deltaPct":  22.42,
+                               "faster":  "k=1 (AVL)",
+                               "e1SearchVisited":  372854,
+                               "e2SearchVisited":  413995
+                           },
+                           {
+                               "ratio":  "8:1",
+                               "inserts":  5000,
+                               "finds":  40000,
+                               "e1WallMs":  1.537,
+                               "e2WallMs":  1.874,
+                               "deltaPct":  21.91,
+                               "faster":  "k=1 (AVL)",
+                               "e1SearchVisited":  497362,
+                               "e2SearchVisited":  552521
+                           },
+                           {
+                               "ratio":  "10:1",
+                               "inserts":  5000,
+                               "finds":  50000,
+                               "e1WallMs":  1.77,
+                               "e2WallMs":  2.235,
+                               "deltaPct":  26.28,
+                               "faster":  "k=1 (AVL)",
+                               "e1SearchVisited":  621976,
+                               "e2SearchVisited":  692057
+                           },
+                           {
+                               "ratio":  "15:1",
+                               "inserts":  5000,
+                               "finds":  75000,
+                               "e1WallMs":  2.304,
+                               "e2WallMs":  2.969,
+                               "deltaPct":  28.88,
+                               "faster":  "k=1 (AVL)",
+                               "e1SearchVisited":  932193,
+                               "e2SearchVisited":  1036559
+                           },
+                           {
+                               "ratio":  "20:1",
+                               "inserts":  5000,
+                               "finds":  100000,
+                               "e1WallMs":  3.26,
+                               "e2WallMs":  3.878,
+                               "deltaPct":  18.98,
+                               "faster":  "k=1 (AVL)",
+                               "e1SearchVisited":  1242174,
+                               "e2SearchVisited":  1381310
+                           },
+                           {
+                               "ratio":  "30:1",
+                               "inserts":  5000,
+                               "finds":  150000,
+                               "e1WallMs":  3.921,
+                               "e2WallMs":  5.338,
+                               "deltaPct":  36.13,
+                               "faster":  "k=1 (AVL)",
+                               "e1SearchVisited":  1864713,
+                               "e2SearchVisited":  2072434
+                           }
+                       ]
+}

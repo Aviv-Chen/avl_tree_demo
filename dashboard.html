@@ -1,0 +1,2454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoFleet Registry — AVL &amp; k-AVL Visualizer &amp; Telemetry</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elevated: #111827;
+      --bg-card: #161f33;
+      --bg-input: #0f172a;
+      --border: #26324a;
+      --border-strong: #374868;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent2: #a855f7;
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+    }
+
+    /* Header */
+    header {
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(14, 165, 233, 0.3);
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg-input);
+    }
+
+    .mode-switch button {
+      border: none;
+      border-radius: 0;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .mode-switch button:hover {
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--text);
+    }
+
+    .mode-switch button.active {
+      background: #0284c7;
+      color: #fff;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-dim);
+    }
+
+    .status-pill.connected .status-dot {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .status-pill.disconnected .status-dot {
+      background: var(--red);
+      box-shadow: 0 0 8px var(--red);
+    }
+
+    .api-url-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      width: 195px;
+    }
+
+    .api-url-input:focus,
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Buttons */
+    button,
+    .btn-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+      user-select: none;
+    }
+
+    button:hover,
+    .btn-label:hover {
+      background: #1e293b;
+      border-color: #475569;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      border-color: #0ea5e9;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #0369a1;
+      border-color: #38bdf8;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: var(--red);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 11.5px;
+    }
+
+    /* Main Workspace Layout: Single vs Compare */
+    main {
+      flex: 1;
+      padding: 16px 20px 24px;
+      max-width: 1920px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    main.mode-single {
+      grid-template-columns: minmax(480px, 1.45fr) minmax(380px, 1fr);
+      align-items: start;
+    }
+
+    main.mode-compare {
+      grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 1120px) {
+      main.mode-single {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .trees-section {
+      display: grid;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    main.mode-single .trees-section {
+      grid-template-columns: 1fr;
+    }
+
+    main.mode-compare .trees-section {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 1020px) {
+      main.mode-compare .trees-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    main.mode-single #engine2Card {
+      display: none;
+    }
+
+    .controls-telemetry-section {
+      display: grid;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    main.mode-single .controls-telemetry-section {
+      grid-template-columns: 1fr;
+    }
+
+    main.mode-compare .controls-telemetry-section {
+      grid-template-columns: minmax(360px, 0.9fr) minmax(480px, 1.35fr);
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      main.mode-compare .controls-telemetry-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    main.mode-single #compareTelemetryCard {
+      display: none;
+    }
+
+    main.mode-compare #singleTelemetryCard {
+      display: none;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .card-header {
+      padding: 11px 15px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .engine-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .engine-pill.e1 {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+    }
+
+    .engine-pill.e2 {
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      color: #d8b4fe;
+    }
+
+    .card-body {
+      padding: 14px 15px;
+    }
+
+    /* Visualizer */
+    .visualizer-card {
+      min-height: 520px;
+    }
+
+    main.mode-single .visualizer-card {
+      min-height: 640px;
+    }
+
+    main.mode-compare .visualizer-card {
+      min-height: 460px;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .viz-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .svg-stage {
+      position: relative;
+      flex: 1;
+      min-height: 380px;
+      background:
+        radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.12) 1px, transparent 0);
+      background-size: 24px 24px;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+
+    main.mode-single .svg-stage {
+      min-height: 550px;
+    }
+
+    .svg-stage:active {
+      cursor: grabbing;
+    }
+
+    .tree-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .empty-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--text-muted);
+      pointer-events: none;
+      padding: 24px;
+      gap: 6px;
+    }
+
+    .empty-overlay strong {
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .truncation-banner {
+      display: none;
+      background: var(--amber-soft);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      font-size: 12px;
+      padding: 7px 14px;
+      font-weight: 600;
+    }
+
+    .truncation-banner.visible {
+      display: block;
+    }
+
+    .node-tooltip {
+      position: absolute;
+      display: none;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-family: var(--mono);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      z-index: 15;
+      min-width: 170px;
+    }
+
+    .node-tooltip .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .node-tooltip .tt-key {
+      color: var(--text-muted);
+    }
+
+    /* Command Console */
+    .card-console {
+      overflow: visible;
+    }
+
+    .card-console .card-header {
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+    }
+
+    .cmd-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .cmd-input-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+    }
+
+    .cmd-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 9px 11px;
+    }
+
+    .ac-dropdown {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      background: #0d1526;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      z-index: 50;
+      overflow: hidden;
+      display: none;
+    }
+
+    .ac-dropdown.open {
+      display: block;
+    }
+
+    .ac-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 11px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(38, 50, 74, 0.55);
+    }
+
+    .ac-item:last-child {
+      border-bottom: none;
+    }
+
+    .ac-item:hover,
+    .ac-item.active {
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .ac-main {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .ac-hint {
+      color: var(--text-dim);
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ac-kbd {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-muted);
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+    }
+
+    .chip {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .result-banner {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 7px;
+      font-family: var(--mono);
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    .result-banner.ok {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.09);
+      color: #bbf7d0;
+    }
+
+    .result-banner.err {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fecaca;
+    }
+
+    /* File Loader & Stepper */
+    .drop-zone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.45);
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .drop-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .drop-zone p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 9px;
+    }
+
+    .file-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .stepper-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      display: none;
+    }
+
+    .stepper-box.active {
+      display: block;
+    }
+
+    .stepper-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .stepper-next {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 6px 9px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+
+    .stepper-controls {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    /* Telemetry Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .metric-tile {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+    }
+
+    .metric-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 3px;
+    }
+
+    .metric-value {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .metric-tile.highlight .metric-value {
+      color: var(--accent);
+    }
+
+    /* Comparison Headline Cards */
+    .cmp-headlines {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .cmp-headlines {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .cmp-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .cmp-card-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .cmp-card-pair {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 13px;
+      gap: 6px;
+    }
+
+    .cmp-e1 { color: var(--accent); font-weight: 700; }
+    .cmp-e2 { color: #d8b4fe; font-weight: 700; }
+
+    .delta-badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      align-self: flex-start;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-muted);
+    }
+
+    .delta-good {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+    }
+
+    .delta-warn {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+    }
+
+    .delta-text-good { color: #86efac; font-weight: 700; }
+    .delta-text-warn { color: #fcd34d; font-weight: 700; }
+    .delta-text-neutral { color: var(--text-muted); }
+
+    /* Timing & Comparison Tables */
+    .section-subheader {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-subheader:first-of-type {
+      margin-top: 0;
+    }
+
+    .section-subheader h3 {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .unit-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .unit-toggle button {
+      border: none;
+      border-radius: 0;
+      padding: 3px 9px;
+      font-size: 11px;
+      background: var(--bg-input);
+      color: var(--text-muted);
+    }
+
+    .unit-toggle button.active {
+      background: #0284c7;
+      color: #fff;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    th,
+    td {
+      padding: 6px 8px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: left;
+      font-weight: 700;
+    }
+
+    th {
+      font-family: var(--sans);
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Command Log */
+    .log-list {
+      max-height: 165px;
+      overflow-y: auto;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .log-entry {
+      display: flex;
+      gap: 8px;
+      padding: 3px 5px;
+      border-radius: 4px;
+    }
+
+    .log-entry.err {
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+    }
+
+    .log-cmd {
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .log-msg {
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">AF</div>
+      <div>
+        <h1>AutoFleet Registry — AVL &amp; k-AVL Dashboard</h1>
+        <p id="headerSubtitle">Height: empty = -1, leaf = 0 &middot; BF = h(L) - h(R) &middot; Dual-Engine Comparison Mode</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div class="mode-switch" role="group" aria-label="View Mode">
+        <button id="modeSingleBtn" type="button">Single (k = 1)</button>
+        <button id="modeCompareBtn" type="button" class="active">Compare (k = 1 vs k = 4)</button>
+      </div>
+      <div id="connPill" class="status-pill disconnected">
+        <span class="status-dot"></span>
+        <span id="connText">Connecting...</span>
+      </div>
+      <input
+        id="apiBaseInput"
+        class="api-url-input"
+        type="text"
+        title="Backend HTTP server URL"
+        aria-label="Backend HTTP server URL"
+      />
+      <button id="refreshBtn" type="button" title="Fetch latest state from backend">Sync</button>
+      <label class="btn-label" title="Load a CLI-exported JSON state snapshot">
+        Load JSON
+        <input id="jsonFileInput" class="hidden-input" type="file" accept=".json,application/json" />
+      </label>
+      <button id="undoBtn" type="button" title="Undo the last executed command (Ctrl+Z)" disabled>&larr; Go Back</button>
+      <button id="globalResetBtn" class="btn-danger" type="button">Reset All</button>
+    </div>
+  </header>
+
+  <main id="mainGrid" class="mode-compare">
+    <!-- Tree Visualizers Section -->
+    <section class="trees-section">
+      <!-- Engine 1 (k = 1) -->
+      <div id="engine1Card" class="card visualizer-card">
+        <div class="card-header">
+          <div class="card-title">
+            <span id="e1Pill" class="engine-pill e1">Engine 1 (k = 1)</span>
+            <span id="e1SummaryBadge" style="font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); font-weight: 500;">
+              (empty, h = -1, rot = 0)
+            </span>
+          </div>
+          <div class="viz-toolbar">
+            <button id="e1ZoomOut" class="btn-sm" type="button" title="Zoom Out">-</button>
+            <button id="e1Fit" class="btn-sm" type="button" title="Fit Tree to View">Fit</button>
+            <button id="e1ZoomIn" class="btn-sm" type="button" title="Zoom In">+</button>
+          </div>
+        </div>
+
+        <div class="card-header" style="padding: 7px 15px; background: rgba(15,23,42,0.3);">
+          <div class="legend">
+            <span class="legend-item"><span class="legend-swatch" style="background: var(--green);"></span>IDLE</span>
+            <span class="legend-item"><span class="legend-swatch" style="background: var(--blue);"></span>EN_ROUTE</span>
+            <span class="legend-item"><span class="legend-swatch" style="background: var(--amber);"></span>CHARGING</span>
+            <span class="legend-item"><span class="legend-swatch" style="background: var(--red);"></span>|BF| &gt; k</span>
+            <span class="legend-item" style="color: var(--text-dim);">Scroll = zoom &middot; Drag = pan</span>
+          </div>
+        </div>
+
+        <div id="e1TruncBanner" class="truncation-banner">
+          Tree exceeds visual height limit (height 8). Showing top levels (depth 0..8) only.
+        </div>
+
+        <div id="e1Stage" class="svg-stage">
+          <svg id="e1Svg" class="tree-svg" xmlns="http://www.w3.org/2000/svg">
+            <g id="e1Viewport"></g>
+          </svg>
+          <div id="e1Empty" class="empty-overlay">
+            <strong>Empty AVL Tree (height = -1)</strong>
+            <span>Execute INSERT commands or load a command file to visualize nodes, heights, and balance factors.</span>
+          </div>
+          <div id="e1Tooltip" class="node-tooltip"></div>
+        </div>
+      </div>
+
+      <!-- Engine 2 (k = 4) -->
+      <div id="engine2Card" class="card visualizer-card">
+        <div class="card-header">
+          <div class="card-title">
+            <span id="e2Pill" class="engine-pill e2">Engine 2 (k = 4)</span>
+            <span id="e2SummaryBadge" style="font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); font-weight: 500;">
+              (empty, h = -1, rot = 0)
+            </span>
+          </div>
+          <div class="viz-toolbar">
+            <button id="e2ZoomOut" class="btn-sm" type="button" title="Zoom Out">-</button>
+            <button id="e2Fit" class="btn-sm" type="button" title="Fit Tree to View">Fit</button>
+            <button id="e2ZoomIn" class="btn-sm" type="button" title="Zoom In">+</button>
+          </div>
+        </div>
+
+        <div class="card-header" style="padding: 7px 15px; background: rgba(15,23,42,0.3);">
+          <div class="legend">
+            <span class="legend-item"><span class="legend-swatch" style="background: var(--green);"></span>IDLE</span>
+            <span class="legend-item"><span class="legend-swatch" style="background: var(--blue);"></span>EN_ROUTE</span>
+            <span class="legend-item"><span class="legend-swatch" style="background: var(--amber);"></span>CHARGING</span>
+            <span class="legend-item"><span class="legend-swatch" style="background: var(--red);"></span>|BF| &gt; k</span>
+            <span class="legend-item" style="color: var(--text-dim);">Relaxed bound: |BF| &le; <span id="e2KLegend">4</span></span>
+          </div>
+        </div>
+
+        <div id="e2TruncBanner" class="truncation-banner">
+          Tree exceeds visual height limit (height 8). Showing top levels (depth 0..8) only.
+        </div>
+
+        <div id="e2Stage" class="svg-stage">
+          <svg id="e2Svg" class="tree-svg" xmlns="http://www.w3.org/2000/svg">
+            <g id="e2Viewport"></g>
+          </svg>
+          <div id="e2Empty" class="empty-overlay">
+            <strong>Empty k-AVL Tree (height = -1)</strong>
+            <span>Every command sent below runs in both Engine 1 and Engine 2 simultaneously.</span>
+          </div>
+          <div id="e2Tooltip" class="node-tooltip"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls & Telemetry Section -->
+    <section class="controls-telemetry-section">
+      <!-- Left Sub-Column (in Compare) / Stacked (in Single): Console, File Loader, Log -->
+      <div class="col">
+        <!-- Command Console -->
+        <div class="card card-console">
+          <div class="card-header">
+            <div class="card-title">Command Console</div>
+            <span style="font-size: 11px; color: var(--text-dim); font-family: var(--mono);">Tab = complete &middot; &uarr;/&darr; = navigate</span>
+          </div>
+          <div class="card-body">
+            <form id="cmdForm" class="cmd-form" autocomplete="off">
+              <div class="cmd-input-wrap">
+                <input
+                  id="cmdInput"
+                  class="cmd-input"
+                  type="text"
+                  placeholder="e.g. INSERT 882140 IDLE"
+                  spellcheck="false"
+                />
+                <div id="acDropdown" class="ac-dropdown" role="listbox" aria-label="Command suggestions"></div>
+              </div>
+              <button id="runCmdBtn" class="btn-primary" type="submit">Run</button>
+            </form>
+
+            <div class="quick-chips">
+              <span class="chip" data-tpl="INSERT 50 IDLE">INSERT 50 IDLE</span>
+              <span class="chip" data-tpl="FIND 50">FIND 50</span>
+              <span class="chip" data-tpl="UPDATE_STATUS 50 EN_ROUTE">UPDATE_STATUS</span>
+              <span class="chip" data-tpl="REMOVE 50">REMOVE 50</span>
+            </div>
+
+            <div id="lastResultBanner" class="result-banner">Ready. Waiting for commands.</div>
+          </div>
+        </div>
+
+        <!-- Command File Loader -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Command File Loader</div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button id="loadPartABtn" class="btn-sm" type="button" title="Load a small example into the stepper">
+                Small example
+              </button>
+              <button id="loadAsc25Btn" class="btn-sm" type="button" title="Load N=25 monotonic ascending sequence (Part B/C visual comparison)">
+                N=25 Ascending
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="dropZone" class="drop-zone">
+              <p id="loadedFileLabel">Drop a <code>.txt</code> command file here, or choose a file below.</p>
+              <div class="file-actions">
+                <label class="btn-label">
+                  Choose File
+                  <input id="cmdFileInput" class="hidden-input" type="file" accept=".txt,.cmd,text/plain" />
+                </label>
+                <button id="runFileBtn" class="btn-primary" type="button" disabled>Run All</button>
+                <button id="loadStepperBtn" type="button" disabled>Step-by-Step</button>
+              </div>
+            </div>
+
+            <div id="stepperBox" class="stepper-box">
+              <div class="stepper-header">
+                <strong id="stepperTitle">Stepper</strong>
+                <span id="stepperProgress" style="font-family: var(--mono); color: var(--text-muted);">0 / 0</span>
+              </div>
+              <div id="stepperNextCmd" class="stepper-next">—</div>
+              <div class="stepper-controls">
+                <button id="stepBackBtn" class="btn-sm" type="button" disabled>&larr; Step Back</button>
+                <button id="stepNextBtn" class="btn-primary btn-sm" type="button">Execute Next</button>
+                <button id="stepRestBtn" class="btn-sm" type="button">Run Remaining</button>
+                <button id="stepClearBtn" class="btn-sm" type="button">Close Stepper</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Single Mode Live Telemetry Card (Part A view) -->
+        <div id="singleTelemetryCard" class="card">
+          <div class="card-header">
+            <div class="card-title">Live Telemetry Dashboard</div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span id="kBadge" style="font-family: var(--mono); font-size: 11.5px; color: var(--accent);">k = 1</span>
+              <button id="telemetryResetBtn" class="btn-danger btn-sm" type="button">Reset</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="metrics-grid">
+              <div class="metric-tile highlight">
+                <div class="metric-label">Nodes (n)</div>
+                <div id="mNodeCount" class="metric-value">0</div>
+              </div>
+              <div class="metric-tile highlight">
+                <div class="metric-label">Current Height</div>
+                <div id="mCurrentHeight" class="metric-value">-1</div>
+              </div>
+              <div class="metric-tile">
+                <div class="metric-label">Max Height</div>
+                <div id="mMaxHeight" class="metric-value">-1</div>
+              </div>
+              <div class="metric-tile">
+                <div class="metric-label">Visited (Search)</div>
+                <div id="mVisitedSearch" class="metric-value">0</div>
+              </div>
+              <div class="metric-tile">
+                <div class="metric-label">Visited (Update)</div>
+                <div id="mVisitedUpdate" class="metric-value">0</div>
+              </div>
+              <div class="metric-tile">
+                <div class="metric-label">Single Rotations</div>
+                <div id="mSingleRotations" class="metric-value">0</div>
+              </div>
+              <div class="metric-tile">
+                <div class="metric-label">Balancing Ptr &Delta;</div>
+                <div id="mBalancingPtr" class="metric-value">0</div>
+              </div>
+              <div class="metric-tile">
+                <div class="metric-label">Ordinary Ptr &Delta;</div>
+                <div id="mOrdinaryPtr" class="metric-value">0</div>
+              </div>
+              <div class="metric-tile">
+                <div class="metric-label">Height Updates</div>
+                <div id="mHeightUpdates" class="metric-value">0</div>
+              </div>
+            </div>
+
+            <div class="section-subheader">
+              <h3>Execution Timing (high_resolution_clock)</h3>
+              <div class="unit-toggle" role="group" aria-label="Timing unit">
+                <button class="unit-ns-btn active" type="button">ns</button>
+                <button class="unit-us-btn" type="button">&micro;s</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Operation</th>
+                    <th>Count</th>
+                    <th>Min</th>
+                    <th>Max</th>
+                    <th>Avg</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody id="timingTableBody">
+                  <tr><td>INSERT</td><td>0</td><td>0</td><td>0</td><td>0.00</td><td>0</td></tr>
+                  <tr><td>REMOVE</td><td>0</td><td>0</td><td>0</td><td>0.00</td><td>0</td></tr>
+                  <tr><td>FIND</td><td>0</td><td>0</td><td>0</td><td>0.00</td><td>0</td></tr>
+                  <tr><td>UPDATE_STATUS</td><td>0</td><td>0</td><td>0</td><td>0.00</td><td>0</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Execution Log -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Execution Log</div>
+            <span id="logCountBadge" style="font-size: 11px; color: var(--text-dim); font-family: var(--mono);">0 entries</span>
+          </div>
+          <div class="card-body" style="padding: 10px 12px;">
+            <div id="logList" class="log-list">
+              <div class="log-entry"><span class="log-msg">No commands executed yet.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sub-Column (in Compare Mode): Comparison Telemetry Dashboard -->
+      <div id="compareTelemetryCard" class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>Comparison Telemetry Dashboard</span>
+            <span class="engine-pill e1" id="cmpE1Tag">k = 1</span>
+            <span style="color: var(--text-dim); font-size: 11px;">vs</span>
+            <span class="engine-pill e2" id="cmpE2Tag">k = 4</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <div class="unit-toggle" role="group" aria-label="Comparison timing unit">
+              <button class="unit-ns-btn active" type="button">ns</button>
+              <button class="unit-us-btn" type="button">&micro;s</button>
+            </div>
+            <button id="cmpResetBtn" class="btn-danger btn-sm" type="button">Reset Both</button>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <!-- Headline Delta Cards -->
+          <div class="cmp-headlines">
+            <div class="cmp-card">
+              <div class="cmp-card-label">Single Rotations</div>
+              <div class="cmp-card-pair">
+                <span id="hRot1" class="cmp-e1">0</span>
+                <span style="color: var(--text-dim);">vs</span>
+                <span id="hRot2" class="cmp-e2">0</span>
+              </div>
+              <span id="hRotDelta" class="delta-badge">—</span>
+            </div>
+            <div class="cmp-card">
+              <div class="cmp-card-label" id="hDepthLabel">Avg Tree Depth</div>
+              <div class="cmp-card-pair">
+                <span id="hDepth1" class="cmp-e1">0.00</span>
+                <span style="color: var(--text-dim);">vs</span>
+                <span id="hDepth2" class="cmp-e2">0.00</span>
+              </div>
+              <span id="hDepthDelta" class="delta-badge">—</span>
+            </div>
+            <div class="cmp-card">
+              <div class="cmp-card-label">Current Height</div>
+              <div class="cmp-card-pair">
+                <span id="hHeight1" class="cmp-e1">-1</span>
+                <span style="color: var(--text-dim);">vs</span>
+                <span id="hHeight2" class="cmp-e2">-1</span>
+              </div>
+              <span id="hHeightDelta" class="delta-badge">—</span>
+            </div>
+            <div class="cmp-card">
+              <div class="cmp-card-label">Total Wall Time</div>
+              <div class="cmp-card-pair">
+                <span id="hTime1" class="cmp-e1">0 ns</span>
+                <span style="color: var(--text-dim);">vs</span>
+                <span id="hTime2" class="cmp-e2">0 ns</span>
+              </div>
+              <span id="hTimeDelta" class="delta-badge">—</span>
+            </div>
+          </div>
+
+          <!-- Structural Metrics Comparison Table -->
+          <div class="section-subheader">
+            <h3>Structural Metrics Comparison</h3>
+            <span style="font-size: 11px; color: var(--text-dim); font-family: var(--mono);">&Delta;% = (Engine 2 - Engine 1) / Engine 1</span>
+          </div>
+          <div class="table-wrap" style="margin-bottom: 14px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th style="color: var(--accent);">Engine 1 (k=1)</th>
+                  <th style="color: #d8b4fe;">Engine 2 (k=4)</th>
+                  <th>Delta (%)</th>
+                </tr>
+              </thead>
+              <tbody id="cmpMetricsBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Timing Statistics Comparison Table -->
+          <div class="section-subheader">
+            <h3>Execution Timing Comparison (high_resolution_clock)</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Operation</th>
+                  <th>Count</th>
+                  <th style="color: var(--accent);">E1 Min</th>
+                  <th style="color: var(--accent);">E1 Max</th>
+                  <th style="color: var(--accent);">E1 Avg</th>
+                  <th style="color: #d8b4fe;">E2 Min</th>
+                  <th style="color: #d8b4fe;">E2 Max</th>
+                  <th style="color: #d8b4fe;">E2 Avg</th>
+                  <th>Avg &Delta;%</th>
+                </tr>
+              </thead>
+              <tbody id="cmpTimingsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      // =======================================================================
+      // State & Configuration
+      // =======================================================================
+      const defaultApiBase =
+        window.location.protocol === "http:" || window.location.protocol === "https:"
+          ? window.location.origin
+          : "http://127.0.0.1:8080";
+
+      const state = {
+        apiBase: defaultApiBase,
+        connected: false,
+        mode: "compare", // "single" | "compare"
+        timingUnit: "ns", // "ns" | "us"
+        lastData: null,
+        cmdHistory: [],
+        historyIdx: -1,
+        loadedFileText: "",
+        loadedFileName: "",
+        stepperQueue: [],
+        stepperIdx: 0,
+        stepperLabel: ""
+      };
+
+      const PART_A_VERIFICATION_SCRIPT = [
+        "# Small example: every kind of command",
+        "INSERT 40 IDLE",
+        "INSERT 60 EN_ROUTE",
+        "INSERT 70 CHARGING",
+        "INSERT 25 IDLE",
+        "INSERT 32 IDLE",
+        "FIND 32",
+        "UPDATE_STATUS 70 IDLE",
+        "REMOVE 60"
+      ].join("\n");
+
+      const ASCENDING_25_SCRIPT = [
+        "# Part B / Part C Visual Demo: Monotonic Ascending N = 25 (10001..10025)",
+        ...Array.from({ length: 25 }, (_, i) => {
+          const statuses = ["IDLE", "EN_ROUTE", "CHARGING"];
+          return `INSERT ${10001 + i} ${statuses[i % 3]}`;
+        })
+      ].join("\n");
+
+      // =======================================================================
+      // DOM Elements
+      // =======================================================================
+      const el = {
+        mainGrid: document.getElementById("mainGrid"),
+        headerSubtitle: document.getElementById("headerSubtitle"),
+        modeSingleBtn: document.getElementById("modeSingleBtn"),
+        modeCompareBtn: document.getElementById("modeCompareBtn"),
+        connPill: document.getElementById("connPill"),
+        connText: document.getElementById("connText"),
+        apiBaseInput: document.getElementById("apiBaseInput"),
+        refreshBtn: document.getElementById("refreshBtn"),
+        jsonFileInput: document.getElementById("jsonFileInput"),
+        undoBtn: document.getElementById("undoBtn"),
+        globalResetBtn: document.getElementById("globalResetBtn"),
+        telemetryResetBtn: document.getElementById("telemetryResetBtn"),
+        cmpResetBtn: document.getElementById("cmpResetBtn"),
+        cmdForm: document.getElementById("cmdForm"),
+        cmdInput: document.getElementById("cmdInput"),
+        acDropdown: document.getElementById("acDropdown"),
+        runCmdBtn: document.getElementById("runCmdBtn"),
+        lastResultBanner: document.getElementById("lastResultBanner"),
+        dropZone: document.getElementById("dropZone"),
+        loadedFileLabel: document.getElementById("loadedFileLabel"),
+        cmdFileInput: document.getElementById("cmdFileInput"),
+        runFileBtn: document.getElementById("runFileBtn"),
+        loadStepperBtn: document.getElementById("loadStepperBtn"),
+        loadPartABtn: document.getElementById("loadPartABtn"),
+        loadAsc25Btn: document.getElementById("loadAsc25Btn"),
+        stepperBox: document.getElementById("stepperBox"),
+        stepperTitle: document.getElementById("stepperTitle"),
+        stepperProgress: document.getElementById("stepperProgress"),
+        stepperNextCmd: document.getElementById("stepperNextCmd"),
+        stepBackBtn: document.getElementById("stepBackBtn"),
+        stepNextBtn: document.getElementById("stepNextBtn"),
+        stepRestBtn: document.getElementById("stepRestBtn"),
+        stepClearBtn: document.getElementById("stepClearBtn"),
+        // Single mode telemetry
+        kBadge: document.getElementById("kBadge"),
+        mNodeCount: document.getElementById("mNodeCount"),
+        mCurrentHeight: document.getElementById("mCurrentHeight"),
+        mMaxHeight: document.getElementById("mMaxHeight"),
+        mVisitedSearch: document.getElementById("mVisitedSearch"),
+        mVisitedUpdate: document.getElementById("mVisitedUpdate"),
+        mSingleRotations: document.getElementById("mSingleRotations"),
+        mBalancingPtr: document.getElementById("mBalancingPtr"),
+        mOrdinaryPtr: document.getElementById("mOrdinaryPtr"),
+        mHeightUpdates: document.getElementById("mHeightUpdates"),
+        timingTableBody: document.getElementById("timingTableBody"),
+        // Compare mode telemetry
+        cmpE1Tag: document.getElementById("cmpE1Tag"),
+        cmpE2Tag: document.getElementById("cmpE2Tag"),
+        e1Pill: document.getElementById("e1Pill"),
+        e2Pill: document.getElementById("e2Pill"),
+        e2KLegend: document.getElementById("e2KLegend"),
+        hRot1: document.getElementById("hRot1"),
+        hRot2: document.getElementById("hRot2"),
+        hRotDelta: document.getElementById("hRotDelta"),
+        hDepthLabel: document.getElementById("hDepthLabel"),
+        hDepth1: document.getElementById("hDepth1"),
+        hDepth2: document.getElementById("hDepth2"),
+        hDepthDelta: document.getElementById("hDepthDelta"),
+        hHeight1: document.getElementById("hHeight1"),
+        hHeight2: document.getElementById("hHeight2"),
+        hHeightDelta: document.getElementById("hHeightDelta"),
+        hTime1: document.getElementById("hTime1"),
+        hTime2: document.getElementById("hTime2"),
+        hTimeDelta: document.getElementById("hTimeDelta"),
+        cmpMetricsBody: document.getElementById("cmpMetricsBody"),
+        cmpTimingsBody: document.getElementById("cmpTimingsBody"),
+        // Logs
+        logList: document.getElementById("logList"),
+        logCountBadge: document.getElementById("logCountBadge")
+      };
+
+      el.apiBaseInput.value = state.apiBase;
+
+      // =======================================================================
+      // Reusable Interactive SVG Tree Stage Factory
+      // =======================================================================
+      const STATUS_COLOR = {
+        IDLE: "#22c55e",
+        EN_ROUTE: "#3b82f6",
+        CHARGING: "#f59e0b"
+      };
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      function createSvgEl(tag, attrs = {}) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          node.setAttribute(k, String(v));
+        }
+        return node;
+      }
+
+      function layoutTree(root) {
+        const nodes = [];
+        const edges = [];
+        const spacingX = 76;
+        const spacingY = 86;
+        let nextCol = 0;
+
+        function traverse(n, depth) {
+          if (!n) return null;
+          const entry = {
+            data: n,
+            depth,
+            x: 0,
+            y: depth * spacingY,
+            leftChild: null,
+            rightChild: null
+          };
+          entry.leftChild = traverse(n.left, depth + 1);
+          entry.x = nextCol * spacingX;
+          nextCol += 1;
+          nodes.push(entry);
+          entry.rightChild = traverse(n.right, depth + 1);
+
+          if (entry.leftChild) edges.push({ from: entry, to: entry.leftChild, side: "L" });
+          if (entry.rightChild) edges.push({ from: entry, to: entry.rightChild, side: "R" });
+          return entry;
+        }
+
+        traverse(root, 0);
+        return { nodes, edges };
+      }
+
+      function createTreeStage(prefix) {
+        const stageEl = document.getElementById(`${prefix}Stage`);
+        const viewportEl = document.getElementById(`${prefix}Viewport`);
+        const emptyEl = document.getElementById(`${prefix}Empty`);
+        const tooltipEl = document.getElementById(`${prefix}Tooltip`);
+        const truncEl = document.getElementById(`${prefix}TruncBanner`);
+        const summaryEl = document.getElementById(`${prefix}SummaryBadge`);
+        const zoomInBtn = document.getElementById(`${prefix}ZoomIn`);
+        const zoomOutBtn = document.getElementById(`${prefix}ZoomOut`);
+        const fitBtn = document.getElementById(`${prefix}Fit`);
+
+        const view = { x: 0, y: 0, scale: 1 };
+        let bounds = { minX: 0, maxX: 0, minY: 0, maxY: 0, hasNodes: false };
+        let isPanning = false;
+        let panStart = { x: 0, y: 0 };
+
+        function applyTransform() {
+          viewportEl.setAttribute(
+            "transform",
+            `translate(${view.x.toFixed(2)}, ${view.y.toFixed(2)}) scale(${view.scale.toFixed(4)})`
+          );
+        }
+
+        function fit() {
+          if (!bounds.hasNodes) {
+            view.x = 0; view.y = 0; view.scale = 1;
+            applyTransform();
+            return;
+          }
+          const rect = stageEl.getBoundingClientRect();
+          if (rect.width <= 10 || rect.height <= 10) return;
+          const pad = 44;
+          const contentW = Math.max(120, bounds.maxX - bounds.minX + 110);
+          const contentH = Math.max(100, bounds.maxY - bounds.minY + 110);
+          const scaleX = (rect.width - pad * 2) / contentW;
+          const scaleY = (rect.height - pad * 2) / contentH;
+          const scale = Math.min(1.2, Math.max(0.12, Math.min(scaleX, scaleY)));
+
+          const centerX = (bounds.minX + bounds.maxX) / 2;
+          const centerY = (bounds.minY + bounds.maxY) / 2;
+
+          view.scale = scale;
+          view.x = rect.width / 2 - centerX * scale;
+          view.y = rect.height / 2 - centerY * scale;
+          applyTransform();
+        }
+
+        function showTooltip(evt, d) {
+          const bfText = d.bf > 0 ? `+${d.bf}` : String(d.bf);
+          tooltipEl.innerHTML = `
+            <div class="tt-row"><span class="tt-key">Plate:</span><span>${d.plate}</span></div>
+            <div class="tt-row"><span class="tt-key">Status:</span><span>${d.status}</span></div>
+            <div class="tt-row"><span class="tt-key">Height:</span><span>${d.height}</span></div>
+            <div class="tt-row"><span class="tt-key">BF (L-R):</span><span>${bfText}</span></div>
+            <div class="tt-row"><span class="tt-key">Left:</span><span>${d.left ? d.left.plate : "null"}</span></div>
+            <div class="tt-row"><span class="tt-key">Right:</span><span>${d.right ? d.right.plate : "null"}</span></div>
+          `;
+          const stageRect = stageEl.getBoundingClientRect();
+          const left = Math.min(stageRect.width - 185, Math.max(8, evt.clientX - stageRect.left + 14));
+          const top = Math.min(stageRect.height - 130, Math.max(8, evt.clientY - stageRect.top + 14));
+          tooltipEl.style.left = left + "px";
+          tooltipEl.style.top = top + "px";
+          tooltipEl.style.display = "block";
+        }
+
+        function hideTooltip() {
+          tooltipEl.style.display = "none";
+        }
+
+        function render(engineData, highlightPlate, autoFit) {
+          const root = engineData ? engineData.tree : null;
+          const kLimit = engineData ? (engineData.k ?? 1) : 1;
+          const m = (engineData && engineData.metrics) ? engineData.metrics : {};
+
+          truncEl.classList.toggle("visible", Boolean(engineData && engineData.treeTruncated));
+          summaryEl.textContent = root
+            ? `(n = ${(m.nodeCount ?? 0).toLocaleString()}, h = ${m.currentHeight ?? root.height}, rot = ${(m.singleRotations ?? 0).toLocaleString()})`
+            : `(empty, h = -1, rot = ${(m.singleRotations ?? 0).toLocaleString()})`;
+
+          viewportEl.innerHTML = "";
+          hideTooltip();
+
+          if (!root) {
+            emptyEl.style.display = "flex";
+            bounds.hasNodes = false;
+            return;
+          }
+
+          emptyEl.style.display = "none";
+          const { nodes, edges } = layoutTree(root);
+
+          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          for (const n of nodes) {
+            if (n.x < minX) minX = n.x;
+            if (n.x > maxX) maxX = n.x;
+            if (n.y < minY) minY = n.y;
+            if (n.y > maxY) maxY = n.y;
+          }
+          bounds = { minX, maxX, minY, maxY, hasNodes: true };
+
+          const edgeGroup = createSvgEl("g");
+          const nodeGroup = createSvgEl("g");
+
+          for (const e of edges) {
+            edgeGroup.appendChild(createSvgEl("line", {
+              x1: e.from.x,
+              y1: e.from.y,
+              x2: e.to.x,
+              y2: e.to.y,
+              stroke: e.side === "L" ? "#476285" : "#5b588c",
+              "stroke-width": 2.2,
+              "stroke-linecap": "round"
+            }));
+          }
+
+          const nodeR = 28;
+          for (const entry of nodes) {
+            const d = entry.data;
+            const isViolation = Math.abs(d.bf) > kLimit;
+            const isHighlighted = highlightPlate !== null && highlightPlate === d.plate;
+            const statusColor = STATUS_COLOR[d.status] || "#94a3b8";
+
+            const g = createSvgEl("g", {
+              transform: `translate(${entry.x}, ${entry.y})`,
+              style: "cursor: pointer;"
+            });
+
+            if (isHighlighted) {
+              g.appendChild(createSvgEl("circle", {
+                r: nodeR + 6,
+                fill: "none",
+                stroke: "#38bdf8",
+                "stroke-width": 2.5,
+                "stroke-dasharray": "4 3",
+                opacity: 0.9
+              }));
+            }
+
+            g.appendChild(createSvgEl("circle", {
+              r: nodeR,
+              fill: isViolation ? "#2a1215" : "#131d31",
+              stroke: isViolation ? "#ef4444" : statusColor,
+              "stroke-width": isViolation ? 3.2 : 2.6
+            }));
+
+            const plateStr = String(d.plate);
+            const plateFontSize = plateStr.length > 6 ? 10 : (plateStr.length > 4 ? 11.5 : 13);
+            const plateText = createSvgEl("text", {
+              x: 0,
+              y: -4,
+              "text-anchor": "middle",
+              "dominant-baseline": "central",
+              fill: "#f8fafc",
+              "font-family": "ui-monospace, Consolas, monospace",
+              "font-size": plateFontSize,
+              "font-weight": "700"
+            });
+            plateText.textContent = plateStr;
+            g.appendChild(plateText);
+
+            const bfStr = d.bf > 0 ? `+${d.bf}` : String(d.bf);
+            const metaText = createSvgEl("text", {
+              x: 0,
+              y: 12,
+              "text-anchor": "middle",
+              "dominant-baseline": "central",
+              fill: isViolation ? "#fca5a5" : "#94a3b8",
+              "font-family": "ui-monospace, Consolas, monospace",
+              "font-size": 9.5,
+              "font-weight": isViolation ? "700" : "500"
+            });
+            metaText.textContent = `h:${d.height} bf:${bfStr}`;
+            g.appendChild(metaText);
+
+            g.addEventListener("mousemove", (evt) => showTooltip(evt, d));
+            g.addEventListener("mouseleave", hideTooltip);
+            nodeGroup.appendChild(g);
+          }
+
+          viewportEl.appendChild(edgeGroup);
+          viewportEl.appendChild(nodeGroup);
+
+          if (autoFit) fit(); else applyTransform();
+        }
+
+        // Pan & Zoom events
+        stageEl.addEventListener("mousedown", (evt) => {
+          isPanning = true;
+          panStart = { x: evt.clientX - view.x, y: evt.clientY - view.y };
+        });
+
+        window.addEventListener("mousemove", (evt) => {
+          if (!isPanning) return;
+          view.x = evt.clientX - panStart.x;
+          view.y = evt.clientY - panStart.y;
+          applyTransform();
+        });
+
+        window.addEventListener("mouseup", () => { isPanning = false; });
+
+        stageEl.addEventListener("wheel", (evt) => {
+          evt.preventDefault();
+          const rect = stageEl.getBoundingClientRect();
+          const mx = evt.clientX - rect.left;
+          const my = evt.clientY - rect.top;
+          const factor = evt.deltaY < 0 ? 1.12 : 0.89;
+          const nextScale = Math.min(3.0, Math.max(0.1, view.scale * factor));
+          const ratio = nextScale / view.scale;
+          view.x = mx - (mx - view.x) * ratio;
+          view.y = my - (my - view.y) * ratio;
+          view.scale = nextScale;
+          applyTransform();
+        }, { passive: false });
+
+        zoomInBtn.addEventListener("click", () => {
+          const rect = stageEl.getBoundingClientRect();
+          const cx = rect.width / 2, cy = rect.height / 2;
+          const nextScale = Math.min(3.0, view.scale * 1.2);
+          const ratio = nextScale / view.scale;
+          view.x = cx - (cx - view.x) * ratio;
+          view.y = cy - (cy - view.y) * ratio;
+          view.scale = nextScale;
+          applyTransform();
+        });
+
+        zoomOutBtn.addEventListener("click", () => {
+          const rect = stageEl.getBoundingClientRect();
+          const cx = rect.width / 2, cy = rect.height / 2;
+          const nextScale = Math.max(0.1, view.scale / 1.2);
+          const ratio = nextScale / view.scale;
+          view.x = cx - (cx - view.x) * ratio;
+          view.y = cy - (cy - view.y) * ratio;
+          view.scale = nextScale;
+          applyTransform();
+        });
+
+        fitBtn.addEventListener("click", () => fit());
+
+        return { render, fit };
+      }
+
+      const stage1 = createTreeStage("e1");
+      const stage2 = createTreeStage("e2");
+
+      // =======================================================================
+      // Backend HTTP Helpers
+      // =======================================================================
+      function setConnectionState(connected, data) {
+        state.connected = connected;
+        el.connPill.className = "status-pill " + (connected ? "connected" : "disconnected");
+        if (!connected) {
+          el.connText.textContent = "Backend Offline";
+          return;
+        }
+        if (data && Array.isArray(data.engines) && data.engines.length >= 2) {
+          el.connText.textContent = `Connected (k=${data.engines[0].k} & k=${data.engines[1].k})`;
+        } else {
+          el.connText.textContent = `Connected (k = ${data?.k ?? 1})`;
+        }
+      }
+
+      function apiUrl(path) {
+        return state.apiBase.replace(/\/+$/, "") + path;
+      }
+
+      async function apiRequest(path, options = {}) {
+        try {
+          const resp = await fetch(apiUrl(path), options);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          setConnectionState(true, data);
+          renderAll(data, true);
+          return data;
+        } catch (err) {
+          setConnectionState(false);
+          showBanner(false, `Backend unreachable at ${state.apiBase} (${err.message}). Start wet_01 server or load a JSON snapshot.`);
+          return null;
+        }
+      }
+
+      const fetchState = () => apiRequest("/api/state", { method: "GET" });
+      const sendSingleCommand = (cmd) => {
+        const trimmed = cmd.trim();
+        if (!trimmed) return Promise.resolve(null);
+        return apiRequest("/api/command", {
+          method: "POST",
+          headers: { "Content-Type": "text/plain; charset=utf-8" },
+          body: trimmed
+        });
+      };
+      const sendBatchCommands = (text) => apiRequest("/api/batch", {
+        method: "POST",
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+        body: text
+      });
+      const sendUndo = () => apiRequest("/api/undo", { method: "POST" });
+      const sendReset = () => apiRequest("/api/reset", { method: "POST" });
+
+      // =======================================================================
+      // Formatting & Telemetry Rendering
+      // =======================================================================
+      function showBanner(ok, message) {
+        el.lastResultBanner.textContent = message;
+        el.lastResultBanner.className = "result-banner " + (ok ? "ok" : "err");
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatDuration(nsVal, isAvg = false) {
+        const v = Number(nsVal) || 0;
+        if (state.timingUnit === "us") {
+          return (v / 1000).toFixed(3) + " µs";
+        }
+        return (isAvg ? v.toFixed(2) : Math.round(v).toLocaleString()) + " ns";
+      }
+
+      function computeDeltaPct(v1, v2) {
+        const a = Number(v1) || 0;
+        const b = Number(v2) || 0;
+        if (a === 0 && b === 0) return { text: "0.00%", val: 0 };
+        if (a === 0) return { text: "N/A", val: null };
+        const pct = ((b - a) / a) * 100;
+        const sign = pct > 0 ? "+" : "";
+        return { text: `${sign}${pct.toFixed(2)}%`, val: pct };
+      }
+
+      function deltaBadgeClass(deltaVal, lowerIsBetter = true) {
+        if (deltaVal === null || Math.abs(deltaVal) < 0.005) return "delta-badge";
+        const good = lowerIsBetter ? deltaVal < 0 : deltaVal > 0;
+        return "delta-badge " + (good ? "delta-good" : "delta-warn");
+      }
+
+      function deltaCellClass(deltaVal, lowerIsBetter = true) {
+        if (deltaVal === null || Math.abs(deltaVal) < 0.005) return "delta-text-neutral";
+        const good = lowerIsBetter ? deltaVal < 0 : deltaVal > 0;
+        return good ? "delta-text-good" : "delta-text-warn";
+      }
+
+      function getEnginePair(data) {
+        if (Array.isArray(data.engines) && data.engines.length >= 2) {
+          return [data.engines[0], data.engines[1]];
+        }
+        const fallback = {
+          k: data.k ?? 1,
+          tree: data.tree ?? null,
+          treeTruncated: Boolean(data.treeTruncated),
+          metrics: data.metrics || {},
+          timings: data.timings || {},
+          derived: { avgSearchDepth: 0, avgTreeDepth: 0, totalWallTimeNs: 0 }
+        };
+        return [fallback, null];
+      }
+
+      function renderSingleTelemetry(e1) {
+        const m = e1.metrics || {};
+        el.kBadge.textContent = `k = ${e1.k ?? 1}`;
+        el.mNodeCount.textContent = (m.nodeCount ?? 0).toLocaleString();
+        el.mCurrentHeight.textContent = m.currentHeight ?? -1;
+        el.mMaxHeight.textContent = m.maxObservedHeight ?? -1;
+        el.mVisitedSearch.textContent = (m.nodesVisitedSearch ?? 0).toLocaleString();
+        el.mVisitedUpdate.textContent = (m.nodesVisitedUpdate ?? 0).toLocaleString();
+        el.mSingleRotations.textContent = (m.singleRotations ?? 0).toLocaleString();
+        el.mBalancingPtr.textContent = (m.balancingPointerChanges ?? 0).toLocaleString();
+        el.mOrdinaryPtr.textContent = (m.ordinaryPointerChanges ?? 0).toLocaleString();
+        el.mHeightUpdates.textContent = (m.heightUpdates ?? 0).toLocaleString();
+
+        const ops = ["INSERT", "REMOVE", "FIND", "UPDATE_STATUS"];
+        const timings = e1.timings || {};
+        el.timingTableBody.innerHTML = ops.map((op) => {
+          const t = timings[op] || { count: 0, minNs: 0, maxNs: 0, avgNs: 0, totalNs: 0 };
+          return `
+            <tr>
+              <td>${op}</td>
+              <td>${(t.count || 0).toLocaleString()}</td>
+              <td>${formatDuration(t.minNs || 0, false)}</td>
+              <td>${formatDuration(t.maxNs || 0, false)}</td>
+              <td>${formatDuration(t.avgNs || 0, true)}</td>
+              <td>${formatDuration(t.totalNs || 0, false)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function renderCompareTelemetry(e1, e2) {
+        if (!e2) return;
+        const k1 = e1.k ?? 1, k2 = e2.k ?? 4;
+        el.e1Pill.textContent = `Engine 1 (k = ${k1})`;
+        el.e2Pill.textContent = `Engine 2 (k = ${k2})`;
+        el.e2KLegend.textContent = String(k2);
+        el.cmpE1Tag.textContent = `k = ${k1}`;
+        el.cmpE2Tag.textContent = `k = ${k2}`;
+        el.modeSingleBtn.textContent = `Single (k = ${k1})`;
+        el.modeCompareBtn.textContent = `Compare (k = ${k1} vs k = ${k2})`;
+
+        const m1 = e1.metrics || {}, m2 = e2.metrics || {};
+        const d1 = e1.derived || {}, d2 = e2.derived || {};
+        const t1 = e1.timings || {}, t2 = e2.timings || {};
+
+        // Headline 1: Rotations
+        el.hRot1.textContent = (m1.singleRotations ?? 0).toLocaleString();
+        el.hRot2.textContent = (m2.singleRotations ?? 0).toLocaleString();
+        const rotD = computeDeltaPct(m1.singleRotations, m2.singleRotations);
+        el.hRotDelta.textContent = rotD.text;
+        el.hRotDelta.className = deltaBadgeClass(rotD.val, true);
+
+        // Headline 2: Avg Search Depth (if searches exist) else Avg Tree Depth
+        const hasSearches = ((t1.FIND?.count || 0) + (t1.UPDATE_STATUS?.count || 0)) > 0;
+        const depthVal1 = hasSearches ? (d1.avgSearchDepth || 0) : (d1.avgTreeDepth || 0);
+        const depthVal2 = hasSearches ? (d2.avgSearchDepth || 0) : (d2.avgTreeDepth || 0);
+        el.hDepthLabel.textContent = hasSearches ? "Avg Search Depth" : "Avg Tree Depth";
+        el.hDepth1.textContent = depthVal1.toFixed(2);
+        el.hDepth2.textContent = depthVal2.toFixed(2);
+        const depthD = computeDeltaPct(depthVal1, depthVal2);
+        el.hDepthDelta.textContent = depthD.text;
+        el.hDepthDelta.className = deltaBadgeClass(depthD.val, true);
+
+        // Headline 3: Current Height
+        el.hHeight1.textContent = String(m1.currentHeight ?? -1);
+        el.hHeight2.textContent = String(m2.currentHeight ?? -1);
+        const hD = computeDeltaPct(Math.max(0, m1.currentHeight ?? 0), Math.max(0, m2.currentHeight ?? 0));
+        el.hHeightDelta.textContent = hD.text;
+        el.hHeightDelta.className = deltaBadgeClass(hD.val, true);
+
+        // Headline 4: Total Wall Time
+        el.hTime1.textContent = formatDuration(d1.totalWallTimeNs || 0, false);
+        el.hTime2.textContent = formatDuration(d2.totalWallTimeNs || 0, false);
+        const timeD = computeDeltaPct(d1.totalWallTimeNs || 0, d2.totalWallTimeNs || 0);
+        el.hTimeDelta.textContent = timeD.text;
+        el.hTimeDelta.className = deltaBadgeClass(timeD.val, true);
+
+        // Full Structural Metrics Comparison Table
+        const rows = [
+          { label: "Nodes (n)", v1: m1.nodeCount ?? 0, v2: m2.nodeCount ?? 0, fmt: (x) => x.toLocaleString(), noColor: true },
+          { label: "Current Height", v1: m1.currentHeight ?? -1, v2: m2.currentHeight ?? -1, fmt: (x) => String(x), d1: Math.max(0, m1.currentHeight ?? 0), d2: Math.max(0, m2.currentHeight ?? 0) },
+          { label: "Max Observed Height", v1: m1.maxObservedHeight ?? -1, v2: m2.maxObservedHeight ?? -1, fmt: (x) => String(x), d1: Math.max(0, m1.maxObservedHeight ?? 0), d2: Math.max(0, m2.maxObservedHeight ?? 0) },
+          { label: "Single Rotations", v1: m1.singleRotations ?? 0, v2: m2.singleRotations ?? 0, fmt: (x) => x.toLocaleString() },
+          { label: "Balancing Pointer Changes", v1: m1.balancingPointerChanges ?? 0, v2: m2.balancingPointerChanges ?? 0, fmt: (x) => x.toLocaleString() },
+          { label: "Ordinary Pointer Changes", v1: m1.ordinaryPointerChanges ?? 0, v2: m2.ordinaryPointerChanges ?? 0, fmt: (x) => x.toLocaleString() },
+          { label: "Height Updates", v1: m1.heightUpdates ?? 0, v2: m2.heightUpdates ?? 0, fmt: (x) => x.toLocaleString() },
+          { label: "Nodes Visited (Search)", v1: m1.nodesVisitedSearch ?? 0, v2: m2.nodesVisitedSearch ?? 0, fmt: (x) => x.toLocaleString() },
+          { label: "Nodes Visited (Update)", v1: m1.nodesVisitedUpdate ?? 0, v2: m2.nodesVisitedUpdate ?? 0, fmt: (x) => x.toLocaleString() },
+          { label: "Avg Search Depth (FIND/UPD)", v1: d1.avgSearchDepth ?? 0, v2: d2.avgSearchDepth ?? 0, fmt: (x) => Number(x).toFixed(2) },
+          { label: "Avg Node Depth (Tree)", v1: d1.avgTreeDepth ?? 0, v2: d2.avgTreeDepth ?? 0, fmt: (x) => Number(x).toFixed(2) }
+        ];
+
+        el.cmpMetricsBody.innerHTML = rows.map((r) => {
+          const dd = computeDeltaPct(r.d1 !== undefined ? r.d1 : r.v1, r.d2 !== undefined ? r.d2 : r.v2);
+          const cls = r.noColor ? "delta-text-neutral" : deltaCellClass(dd.val, true);
+          return `
+            <tr>
+              <td>${r.label}</td>
+              <td>${r.fmt(r.v1)}</td>
+              <td>${r.fmt(r.v2)}</td>
+              <td class="${cls}">${dd.text}</td>
+            </tr>
+          `;
+        }).join("");
+
+        // Timing Comparison Table
+        const ops = ["INSERT", "REMOVE", "FIND", "UPDATE_STATUS"];
+        el.cmpTimingsBody.innerHTML = ops.map((op) => {
+          const a = t1[op] || { count: 0, minNs: 0, maxNs: 0, avgNs: 0, totalNs: 0 };
+          const b = t2[op] || { count: 0, minNs: 0, maxNs: 0, avgNs: 0, totalNs: 0 };
+          const avgD = computeDeltaPct(a.avgNs || 0, b.avgNs || 0);
+          return `
+            <tr>
+              <td>${op}</td>
+              <td>${(a.count || 0).toLocaleString()}</td>
+              <td>${formatDuration(a.minNs || 0, false)}</td>
+              <td>${formatDuration(a.maxNs || 0, false)}</td>
+              <td>${formatDuration(a.avgNs || 0, true)}</td>
+              <td>${formatDuration(b.minNs || 0, false)}</td>
+              <td>${formatDuration(b.maxNs || 0, false)}</td>
+              <td>${formatDuration(b.avgNs || 0, true)}</td>
+              <td class="${deltaCellClass(avgD.val, true)}">${avgD.text}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function renderLogs(data) {
+        const logs = data.logs || [];
+        el.logCountBadge.textContent = `${logs.length} ${logs.length === 1 ? "entry" : "entries"}`;
+
+        if (logs.length === 0) {
+          el.logList.innerHTML = `<div class="log-entry"><span class="log-msg">No commands executed yet.</span></div>`;
+        } else {
+          el.logList.innerHTML = logs.map((item) => `
+            <div class="log-entry ${item.ok ? "" : "err"}">
+              <span class="log-cmd">${escapeHtml(item.command || "")}</span>
+              <span class="log-msg">&rarr; ${escapeHtml(item.message || "")}</span>
+            </div>
+          `).join("");
+          el.logList.scrollTop = el.logList.scrollHeight;
+        }
+
+        if (data.batchSummary && data.batchSummary.active) {
+          const b = data.batchSummary;
+          showBanner(
+            b.errors === 0,
+            `Batch complete: ${b.executed.toLocaleString()} command(s) executed, ${b.errors} error(s).`
+          );
+        } else if (data.lastResult) {
+          showBanner(data.lastResult.ok, data.lastResult.message || "OK");
+        }
+      }
+
+      function renderAll(data, autoFit = true) {
+        state.lastData = data;
+        el.undoBtn.disabled = !data.canUndo;
+        const [e1, e2] = getEnginePair(data);
+        const highlightPlate = data.lastResult ? data.lastResult.highlightPlate : null;
+
+        renderSingleTelemetry(e1);
+        renderCompareTelemetry(e1, e2);
+        renderLogs(data);
+
+        stage1.render(e1, highlightPlate, autoFit);
+        if (e2) {
+          stage2.render(e2, highlightPlate, autoFit);
+        }
+        updateStepperUI();
+      }
+
+      // =======================================================================
+      // Mode Switching (Single Part A vs Compare Part B)
+      // =======================================================================
+      function setMode(nextMode) {
+        state.mode = nextMode;
+        el.mainGrid.className = nextMode === "compare" ? "mode-compare" : "mode-single";
+        el.modeSingleBtn.classList.toggle("active", nextMode === "single");
+        el.modeCompareBtn.classList.toggle("active", nextMode === "compare");
+        el.headerSubtitle.textContent = nextMode === "compare"
+          ? "Height: empty = -1, leaf = 0 · BF = h(L) - h(R) · Dual-Engine Comparison Mode"
+          : "Part A Standard AVL Engine · Height: empty = -1, leaf = 0 · BF = h(L) - h(R)";
+
+        requestAnimationFrame(() => {
+          stage1.fit();
+          if (nextMode === "compare") stage2.fit();
+        });
+      }
+
+      el.modeSingleBtn.addEventListener("click", () => setMode("single"));
+      el.modeCompareBtn.addEventListener("click", () => setMode("compare"));
+
+      // =======================================================================
+      // Stepper Logic
+      // =======================================================================
+      function parseExecutableLines(text) {
+        return text
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter((l) => l.length > 0 && !l.startsWith("#") && !l.startsWith("//"));
+      }
+
+      function loadIntoStepper(label, text) {
+        const lines = parseExecutableLines(text);
+        state.stepperLabel = label;
+        state.stepperQueue = lines;
+        state.stepperIdx = 0;
+        updateStepperUI();
+      }
+
+      function updateStepperUI() {
+        const total = state.stepperQueue.length;
+        if (total === 0) {
+          el.stepperBox.classList.remove("active");
+          return;
+        }
+        el.stepperBox.classList.add("active");
+        el.stepperTitle.textContent = `Stepper: ${state.stepperLabel}`;
+        el.stepperProgress.textContent = `${state.stepperIdx} / ${total}`;
+        const done = state.stepperIdx >= total;
+        el.stepperNextCmd.textContent = done
+          ? "All commands executed."
+          : `Next: ${state.stepperQueue[state.stepperIdx]}`;
+        el.stepBackBtn.disabled = state.stepperIdx <= 0 || !(state.lastData && state.lastData.canUndo);
+        el.stepNextBtn.disabled = done;
+        el.stepRestBtn.disabled = done;
+      }
+
+      // =======================================================================
+      // Command Console Autocomplete
+      // =======================================================================
+      const COMMAND_SPECS = [
+        { name: "INSERT",        hint: "<plate> <status>", needsArg: true },
+        { name: "REMOVE",        hint: "<plate>",          needsArg: true },
+        { name: "FIND",          hint: "<plate>",          needsArg: true },
+        { name: "UPDATE_STATUS", hint: "<plate> <status>", needsArg: true },
+        { name: "RESET",         hint: "clear both trees & metrics", needsArg: false }
+      ];
+
+      const STATUS_SPECS = [
+        { name: "IDLE",     hint: "vehicle parked" },
+        { name: "EN_ROUTE", hint: "active trip" },
+        { name: "CHARGING", hint: "at charging station" }
+      ];
+
+      const ac = { items: [], activeIdx: 0, open: false };
+
+      function collectExistingPlates() {
+        const result = [];
+        function inorder(n) {
+          if (!n || result.length >= 200) return;
+          inorder(n.left);
+          result.push({ plate: String(n.plate), status: n.status });
+          inorder(n.right);
+        }
+        if (state.lastData && state.lastData.tree) {
+          inorder(state.lastData.tree);
+        }
+        return result;
+      }
+
+      function computeSuggestions(rawValue) {
+        const hasTrailingSpace = /\s$/.test(rawValue);
+        const trimmedStart = rawValue.replace(/^\s+/, "");
+        if (trimmedStart.length === 0) return [];
+
+        const parts = trimmedStart.split(/\s+/).filter(Boolean);
+        const tokenIndex = hasTrailingSpace ? parts.length : parts.length - 1;
+        const currentPrefix = hasTrailingSpace ? "" : (parts[parts.length - 1] || "");
+        const upperPrefix = currentPrefix.toUpperCase();
+
+        if (tokenIndex === 0) {
+          return COMMAND_SPECS
+            .filter((c) => c.name.startsWith(upperPrefix) && c.name !== upperPrefix)
+            .map((c) => ({
+              label: c.name,
+              hint: c.hint,
+              fillValue: c.name + (c.needsArg ? " " : "")
+            }));
+        }
+
+        const op = (parts[0] || "").toUpperCase();
+
+        if (tokenIndex === 1 && (op === "FIND" || op === "REMOVE" || op === "UPDATE_STATUS" || op === "INSERT")) {
+          const needsStatusAfter = (op === "INSERT" || op === "UPDATE_STATUS");
+          return collectExistingPlates()
+            .filter((p) => p.plate.startsWith(currentPrefix) && p.plate !== currentPrefix)
+            .slice(0, 7)
+            .map((p) => ({
+              label: p.plate,
+              hint: p.status,
+              fillValue: `${op} ${p.plate}${needsStatusAfter ? " " : ""}`
+            }));
+        }
+
+        if (tokenIndex === 2 && (op === "INSERT" || op === "UPDATE_STATUS")) {
+          const plateTok = parts[1];
+          return STATUS_SPECS
+            .filter((s) => s.name.startsWith(upperPrefix) && s.name !== upperPrefix)
+            .map((s) => ({
+              label: s.name,
+              hint: s.hint,
+              fillValue: `${op} ${plateTok} ${s.name}`
+            }));
+        }
+
+        return [];
+      }
+
+      function closeAutocomplete() {
+        ac.items = []; ac.activeIdx = 0; ac.open = false;
+        el.acDropdown.classList.remove("open");
+        el.acDropdown.innerHTML = "";
+      }
+
+      function applyAutocomplete(index) {
+        if (index < 0 || index >= ac.items.length) return;
+        el.cmdInput.value = ac.items[index].fillValue;
+        el.cmdInput.focus();
+        updateAutocomplete();
+      }
+
+      function renderAutocomplete() {
+        if (!ac.open || ac.items.length === 0) {
+          closeAutocomplete();
+          return;
+        }
+        el.acDropdown.innerHTML = ac.items.map((item, idx) => `
+          <div class="ac-item ${idx === ac.activeIdx ? "active" : ""}" data-ac-idx="${idx}" role="option">
+            <span class="ac-main">${escapeHtml(item.label)}</span>
+            <span class="ac-hint">
+              <span>${escapeHtml(item.hint)}</span>
+              ${idx === ac.activeIdx ? '<span class="ac-kbd">Tab</span>' : ""}
+            </span>
+          </div>
+        `).join("");
+        el.acDropdown.classList.add("open");
+
+        el.acDropdown.querySelectorAll(".ac-item").forEach((row) => {
+          row.addEventListener("mousedown", (evt) => {
+            evt.preventDefault();
+            applyAutocomplete(Number(row.getAttribute("data-ac-idx")));
+          });
+        });
+      }
+
+      function updateAutocomplete() {
+        const items = computeSuggestions(el.cmdInput.value);
+        if (items.length === 0) { closeAutocomplete(); return; }
+        ac.items = items; ac.activeIdx = 0; ac.open = true;
+        renderAutocomplete();
+      }
+
+      // =======================================================================
+      // Event Listeners
+      // =======================================================================
+      el.apiBaseInput.addEventListener("change", () => {
+        state.apiBase = el.apiBaseInput.value.trim() || defaultApiBase;
+        fetchState();
+      });
+
+      el.refreshBtn.addEventListener("click", () => fetchState());
+
+      async function handleGlobalReset() {
+        const res = await sendReset();
+        if (res && state.stepperQueue.length > 0) {
+          state.stepperIdx = 0;
+          updateStepperUI();
+        }
+      }
+
+      el.globalResetBtn.addEventListener("click", handleGlobalReset);
+      el.telemetryResetBtn.addEventListener("click", handleGlobalReset);
+      el.cmpResetBtn.addEventListener("click", handleGlobalReset);
+
+      el.undoBtn.addEventListener("click", async () => {
+        const res = await sendUndo();
+        if (res && state.stepperQueue.length > 0 && state.stepperIdx > 0) {
+          state.stepperIdx -= 1;
+          updateStepperUI();
+        }
+      });
+
+      window.addEventListener("keydown", (evt) => {
+        const tag = evt.target && evt.target.tagName;
+        if ((evt.ctrlKey || evt.metaKey) && evt.key.toLowerCase() === "z" && tag !== "INPUT" && tag !== "TEXTAREA") {
+          if (!el.undoBtn.disabled) {
+            evt.preventDefault();
+            el.undoBtn.click();
+          }
+        }
+      });
+
+      el.cmdForm.addEventListener("submit", async (evt) => {
+        evt.preventDefault();
+        closeAutocomplete();
+        const cmd = el.cmdInput.value.trim();
+        if (!cmd) return;
+        state.cmdHistory.push(cmd);
+        state.historyIdx = state.cmdHistory.length;
+        el.cmdInput.value = "";
+        await sendSingleCommand(cmd);
+      });
+
+      el.cmdInput.addEventListener("input", () => updateAutocomplete());
+      el.cmdInput.addEventListener("focus", () => updateAutocomplete());
+      el.cmdInput.addEventListener("blur", () => setTimeout(closeAutocomplete, 120));
+
+      el.cmdInput.addEventListener("keydown", (evt) => {
+        if (ac.open && ac.items.length > 0) {
+          if (evt.key === "Tab") {
+            evt.preventDefault();
+            applyAutocomplete(ac.activeIdx);
+            return;
+          }
+          if (evt.key === "ArrowDown") {
+            evt.preventDefault();
+            ac.activeIdx = (ac.activeIdx + 1) % ac.items.length;
+            renderAutocomplete();
+            return;
+          }
+          if (evt.key === "ArrowUp") {
+            evt.preventDefault();
+            ac.activeIdx = (ac.activeIdx - 1 + ac.items.length) % ac.items.length;
+            renderAutocomplete();
+            return;
+          }
+          if (evt.key === "Escape") {
+            evt.preventDefault();
+            closeAutocomplete();
+            return;
+          }
+        }
+
+        if (evt.key === "ArrowUp") {
+          if (state.cmdHistory.length > 0 && state.historyIdx > 0) {
+            state.historyIdx -= 1;
+            el.cmdInput.value = state.cmdHistory[state.historyIdx];
+            evt.preventDefault();
+          }
+        } else if (evt.key === "ArrowDown") {
+          if (state.historyIdx < state.cmdHistory.length - 1) {
+            state.historyIdx += 1;
+            el.cmdInput.value = state.cmdHistory[state.historyIdx];
+            evt.preventDefault();
+          } else {
+            state.historyIdx = state.cmdHistory.length;
+            el.cmdInput.value = "";
+          }
+        }
+      });
+
+      document.querySelectorAll(".chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          el.cmdInput.value = chip.getAttribute("data-tpl") || "";
+          el.cmdInput.focus();
+        });
+      });
+
+      // File loader
+      function handleCommandFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.loadedFileText = String(reader.result || "");
+          state.loadedFileName = file.name;
+          const count = parseExecutableLines(state.loadedFileText).length;
+          el.loadedFileLabel.textContent = `Loaded: ${file.name} (${count.toLocaleString()} command${count === 1 ? "" : "s"})`;
+          el.runFileBtn.disabled = count === 0;
+          el.loadStepperBtn.disabled = count === 0;
+        };
+        reader.readAsText(file);
+      }
+
+      el.cmdFileInput.addEventListener("change", (evt) => {
+        handleCommandFile(evt.target.files[0]);
+        evt.target.value = "";
+      });
+
+      el.dropZone.addEventListener("dragover", (evt) => {
+        evt.preventDefault();
+        el.dropZone.classList.add("dragover");
+      });
+      el.dropZone.addEventListener("dragleave", () => el.dropZone.classList.remove("dragover"));
+      el.dropZone.addEventListener("drop", (evt) => {
+        evt.preventDefault();
+        el.dropZone.classList.remove("dragover");
+        if (evt.dataTransfer.files && evt.dataTransfer.files[0]) {
+          handleCommandFile(evt.dataTransfer.files[0]);
+        }
+      });
+
+      el.runFileBtn.addEventListener("click", async () => {
+        if (state.loadedFileText) await sendBatchCommands(state.loadedFileText);
+      });
+
+      el.loadStepperBtn.addEventListener("click", () => {
+        if (state.loadedFileText) loadIntoStepper(state.loadedFileName, state.loadedFileText);
+      });
+
+      el.loadPartABtn.addEventListener("click", () => {
+        loadIntoStepper("Small example", PART_A_VERIFICATION_SCRIPT);
+      });
+
+      el.loadAsc25Btn.addEventListener("click", () => {
+        loadIntoStepper("N=25 Ascending (10001..10025)", ASCENDING_25_SCRIPT);
+      });
+
+      el.stepBackBtn.addEventListener("click", async () => {
+        if (state.stepperIdx <= 0) return;
+        const res = await sendUndo();
+        if (res) {
+          state.stepperIdx -= 1;
+          updateStepperUI();
+        }
+      });
+
+      el.stepNextBtn.addEventListener("click", async () => {
+        if (state.stepperIdx >= state.stepperQueue.length) return;
+        const res = await sendSingleCommand(state.stepperQueue[state.stepperIdx]);
+        if (res) {
+          state.stepperIdx += 1;
+          updateStepperUI();
+        }
+      });
+
+      el.stepRestBtn.addEventListener("click", async () => {
+        if (state.stepperIdx >= state.stepperQueue.length) return;
+        const remaining = state.stepperQueue.slice(state.stepperIdx).join("\n");
+        const res = await sendBatchCommands(remaining);
+        if (res) {
+          state.stepperIdx = state.stepperQueue.length;
+          updateStepperUI();
+        }
+      });
+
+      el.stepClearBtn.addEventListener("click", () => {
+        state.stepperQueue = []; state.stepperIdx = 0;
+        updateStepperUI();
+      });
+
+      // Offline CLI JSON snapshot loader
+      el.jsonFileInput.addEventListener("change", (evt) => {
+        const file = evt.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            renderAll(parsed, true);
+            showBanner(true, `Loaded offline JSON snapshot: ${file.name}`);
+          } catch (err) {
+            showBanner(false, `Failed to parse JSON file: ${err.message}`);
+          }
+        };
+        reader.readAsText(file);
+        evt.target.value = "";
+      });
+
+      // Synchronized ns / us timing unit toggle (both Single and Compare cards)
+      function setTimingUnit(unit) {
+        state.timingUnit = unit;
+        document.querySelectorAll(".unit-ns-btn").forEach((b) => b.classList.toggle("active", unit === "ns"));
+        document.querySelectorAll(".unit-us-btn").forEach((b) => b.classList.toggle("active", unit === "us"));
+        if (state.lastData) {
+          const [e1, e2] = getEnginePair(state.lastData);
+          renderSingleTelemetry(e1);
+          renderCompareTelemetry(e1, e2);
+        }
+      }
+
+      document.querySelectorAll(".unit-ns-btn").forEach((b) => b.addEventListener("click", () => setTimingUnit("ns")));
+      document.querySelectorAll(".unit-us-btn").forEach((b) => b.addEventListener("click", () => setTimingUnit("us")));
+
+      // Initial sync
+      fetchState();
+    })();
+  </script>
+</body>
+</html>
